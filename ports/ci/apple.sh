@@ -10,7 +10,7 @@ bash ports/apple/build.sh both
 cp ports/apple/build/WZ-Clash-iOS-Lite.ipa "$out/"
 cd ports/apple
 for target in WZLite WZClash; do
-  xcodebuild -project "$target.xcodeproj" -scheme "$target" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/Sim CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build
+  xcodebuild -project "$target.xcodeproj" -scheme "$target" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/Sim CODE_SIGN_IDENTITY=- ARCHS=arm64 build
 done
 cd "$root"
 bash ports/ci/ios-smoke.sh

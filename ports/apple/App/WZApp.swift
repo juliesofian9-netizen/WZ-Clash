@@ -99,10 +99,9 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     }
     #if targetEnvironment(simulator)
     func webView(_ webView:WKWebView, didFinish navigation:WKNavigation!) {
-        guard ProcessInfo.processInfo.environment["WZ_UI_TEST"] == "1",
-              let url=Bundle.main.url(forResource:"acceptance",withExtension:"js"),
-              let code=try? String(contentsOf:url,encoding:.utf8) else{return}
         let out=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+        guard ProcessInfo.processInfo.environment["WZ_UI_TEST"] == "1",
+              let code=try? String(contentsOf:out.appendingPathComponent("acceptance.js"),encoding:.utf8) else{return}
         webView.callAsyncJavaScript(code,arguments:[:],in:nil,in:.page){ result in
             let text:String
             switch result {

@@ -16,21 +16,24 @@ for kind in iPhone iPad; do
     id=app.wz.clash
     if [[ "$target" == WZLite ]]; then id=app.wz.clash.lite; fi
     app="$root/ports/apple/build/Sim/Build/Products/Release-iphonesimulator/$target.app"
-    cp ports/ci/acceptance.js "$app/acceptance.js"
-    # Simulator-only identity. Device binaries are never signed with these values.
-    ent="$RUNNER_TEMP/$target.simulator.plist"
-    /usr/bin/plutil -create xml1 "$ent"
-    /usr/libexec/PlistBuddy -c "Add :application-identifier string WZSIMULATE.$id" "$ent"
-    /usr/libexec/PlistBuddy -c "Add :keychain-access-groups array" "$ent"
-    /usr/libexec/PlistBuddy -c "Add :keychain-access-groups:0 string WZSIMULATE.$id.keys" "$ent"
-    if [[ "$target" == WZClash ]]; then
-      /usr/libexec/PlistBuddy -c "Add :com.apple.security.application-groups array" "$ent"
-      /usr/libexec/PlistBuddy -c "Add :com.apple.security.application-groups:0 string group.app.wz.clash" "$ent"
-    fi
-    codesign --force --sign - --entitlements "$ent" "$app"
     xcrun simctl install "$device" "$app"
-    SIMCTL_CHILD_WZ_UI_TEST=1 xcrun simctl launch "$device" "$id"
     dir="$(xcrun simctl get_app_container "$device" "$id" data)/Documents"
+    mkdir -p "$dir"
+    cp ports/ci/acceptance.js "$dir/acceptance.js"
+    launched=0
+    for attempt in 1 2 3; do
+      sleep 5
+      if SIMCTL_CHILD_WZ_UI_TEST=1 xcrun simctl launch --terminate-running-process "$device" "$id"; then
+        launched=1
+        break
+      fi
+    done
+    if [[ $launched == 0 ]]; then
+      echo "Failed to start $kind $target"
+      xcrun simctl io "$device" screenshot "$out/$kind-$target-failed.png"
+      failed=1
+      continue
+    fi
     for _ in {1..110}; do
       if [[ -s "$dir/ui-result.json" ]]; then break; fi
       sleep 1
