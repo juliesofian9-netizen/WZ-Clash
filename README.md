@@ -1,8 +1,26 @@
 # WZ Clash
 
-面向 Windows x64 的 Mihomo 桌面客户端。可以先比较节点延迟，再决定使用哪条线路，也可以把前置节点和最终出口分开管理。
+Windows 桌面代理客户端，基于 Mihomo。先测延迟再选节点，支持多订阅、链式落地和 TUN 模式。
 
-[构建指南](docs/BUILD.md) · [开源许可](LICENSE) · [第三方组件](THIRD_PARTY_NOTICES.md) · [技术支持 · 晚照云](https://sub.wanzhao.top/)
+**[下载 Windows x64 安装包 · v2.4.0 ↓](https://github.com/juliesofian9-netizen/WZ-Clash/releases/download/v2.4.0/WZ-Clash-2.4.0-Setup.exe)**　·　[全部版本与校验值](https://github.com/juliesofian9-netizen/WZ-Clash/releases)　·　[构建指南](docs/BUILD.md)
+
+下载 `WZ-Clash-2.4.0-Setup.exe`，双击并按提示安装。首次打开后去「订阅」添加自己的链接，再回「代理」点「连接」。无需安装 Node.js 或 Rust。
+
+## 晚照云中转站
+
+**同一段代码，想让不同的 AI 各审一遍？**
+
+在[晚照云中转站](https://sub.wanzhao.top/)创建 API 密钥，把接入地址和密钥填进你常用的 AI 工具，就能按任务选择 GPT、Claude、Gemini 等系列模型。选模型前可以先比较价格，调用后可以逐条查看 Token 用量和费用。
+
+**[逛逛模型广场 →](https://sub.wanzhao.top/model-plaza)**　·　[看接入示例](https://sub.wanzhao.top/#connection-example)　·　[进入晚照云](https://sub.wanzhao.top/)
+
+可用模型以账号分组为准。WZ Clash 可独立使用，无需注册晚照云。
+
+## 安装与升级
+
+- 在 [Releases](https://github.com/juliesofian9-netizen/WZ-Clash/releases) 页展开 **Assets**，选择以 `Setup.exe` 结尾的文件。GitHub 自动提供的两个 Source code 压缩包供开发者使用。
+- Windows 可能显示「未知发布者」，因为此版本使用项目自签证书。请先对照版本说明中的 SHA-256 核验安装包。无需导入根证书或关闭系统防护。
+- 升级前先断开连接，从托盘退出 WZ Clash，再运行安装包。使用原 Windows 账户和原安装位置，可沿用已保存的配置。
 
 ![WZ Clash 代理页，夜间主题](docs/proxy-night.png)
 
@@ -50,15 +68,3 @@ npm run test:isolated
 欢迎提交可复现步骤、Windows 版本、客户端版本和预期行为。请先移除订阅链接、代理密码、令牌、地址及可识别个人信息。请勿附上配置库或原始日志。
 
 项目按 [GPL-3.0-only](LICENSE) 发布。原生服务基于 Clash Verge Service IPC，具体版本和改动见[上游说明](native/service/UPSTREAM.md)。
-
----
-
-## 晚照云中转站
-
-**换个模型，继续用你熟悉的工具。**
-
-写代码、读长文、分析图片，适合的模型各有不同。通过[晚照云中转站](https://sub.wanzhao.top/)，你可以在同一个工作台管理 API 密钥，接入 OpenAI、Claude、Gemini 等系列模型。调用前能比较模型价格，调用后能查看每次请求的 Token 用量和费用。
-
-**[浏览模型与价格 →](https://sub.wanzhao.top/model-plaza)**　·　[查看接入示例](https://sub.wanzhao.top/#connection-example)　·　[进入晚照云](https://sub.wanzhao.top/)
-
-可用模型以账号分组为准。WZ Clash 可以独立使用，无需注册晚照云。

@@ -8,6 +8,12 @@ WZ Clash is distributed under [GPL-3.0-only](LICENSE). This repository contains 
 - [Mihomo](https://github.com/MetaCubeX/mihomo) is a separate GPL-3.0 core. The build script fetches the Windows amd64 compatible release. See the [pinned archive and executable hashes](scripts/mihomo-lock.json) and [corresponding source](https://github.com/MetaCubeX/mihomo/tree/v1.19.33). The executable is not committed here.
 - The build script fetches geographic data from [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat). These replaceable data files are not included in the repository. Consult each database's upstream terms and attribution requirements before redistributing a binary package.
 
+## Windows distribution
+
+The Windows installer includes the unmodified [Mihomo v1.19.33 binary](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.33). The matching [Mihomo source archive](https://github.com/MetaCubeX/mihomo/archive/refs/tags/v1.19.33.tar.gz) and [WZ Clash source, including the service](https://github.com/juliesofian9-netizen/WZ-Clash/tree/v2.4.0) are available at no charge. The repository's build instructions describe how to supply an optional local appreciation image. The installer includes that image.
+
+This product includes GeoLite Data created by MaxMind, available from [MaxMind](https://www.maxmind.com/). The Country database is customized upstream. See [MetaCubeX's data sources](https://github.com/MetaCubeX/meta-rules-dat) and the [GeoLite End User License Agreement](https://www.maxmind.com/en/geolite/eula), which incorporates [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Use these data subject to those terms, including the privacy and attribution requirements. Keep data current and remove outdated copies within 30 days of a new release. The installer records the sources and digests in `resources/core/manifest.json`.
+
 ## Desktop dependencies
 
 The npm lockfile identifies the resolved packages. See the following upstream projects for license texts and notices.
