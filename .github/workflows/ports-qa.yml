@@ -37,6 +37,10 @@ jobs:
         with:
           go-version: '1.27.x'
           cache-dependency-path: ports/mobile/engine/go.sum
+      - name: Read public release digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mkdir -p .work && gh api repos/MetaCubeX/meta-rules-dat/releases/tags/latest > .work/geo-release.json
       - name: Run iPhone, iPad and Mac integration checks
         if: hashFiles('ports/ci/apple.sh') != ''
         run: bash ports/ci/apple.sh
@@ -54,7 +58,7 @@ jobs:
 
   harmony:
     name: HarmonyOS native HAP
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
@@ -72,6 +76,10 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci --ignore-scripts
+      - name: Read public release digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mkdir -p .work && gh api repos/MetaCubeX/meta-rules-dat/releases/tags/latest > .work/geo-release.json
       - name: Build HarmonyOS variants
         run: bash ports/ci/harmony.sh
       - uses: actions/upload-artifact@v6
