@@ -50,3 +50,15 @@ npm run test:isolated
 欢迎提交可复现步骤、Windows 版本、客户端版本和预期行为。请先移除订阅链接、代理密码、令牌、地址及可识别个人信息。请勿附上配置库或原始日志。
 
 项目按 [GPL-3.0-only](LICENSE) 发布。原生服务基于 Clash Verge Service IPC，具体版本和改动见[上游说明](native/service/UPSTREAM.md)。
+
+---
+
+## 晚照云中转站
+
+**换个模型，继续用你熟悉的工具。**
+
+写代码、读长文、分析图片，适合的模型各有不同。通过[晚照云中转站](https://sub.wanzhao.top/)，你可以在同一个工作台管理 API 密钥，接入 OpenAI、Claude、Gemini 等系列模型。调用前能比较模型价格，调用后能查看每次请求的 Token 用量和费用。
+
+**[浏览模型与价格 →](https://sub.wanzhao.top/model-plaza)**　·　[查看接入示例](https://sub.wanzhao.top/#connection-example)　·　[进入晚照云](https://sub.wanzhao.top/)
+
+可用模型以账号分组为准。WZ Clash 可以独立使用，无需注册晚照云。
