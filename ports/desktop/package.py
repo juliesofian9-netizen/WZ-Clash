@@ -31,7 +31,13 @@ def zip_mac(app,dest):
             name=str(p.relative_to(app.parent))
             if p.is_symlink():
                 e=zipfile.ZipInfo(name);e.external_attr=(stat.S_IFLNK|0o777)<<16;z.writestr(e,os.readlink(p))
-            else:z.write(p,name)
+            else:
+                # A Windows-mounted staging volume can report 0777 for all
+                # resource files. Preserve helpers and framework symlinks.
+                mode = p.stat().st_mode
+                if mode & 0o022:
+                    p.chmod(0o755 if p.is_dir() or p.name=="mihomo" or "MacOS" in p.parts else 0o644)
+                z.write(p,name)
 def package(target):
     osname,arch=target.split('-')
     mac=osname=='darwin'
@@ -98,4 +104,3 @@ def package(target):
             with tarfile.open(dest,'w:gz',compresslevel=5) as f:f.add(base,'WZ-Clash')
         print(dest.name,digest(dest),flush=True)
 for target in sys.argv[1:]:package(target)
-
