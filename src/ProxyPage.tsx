@@ -30,7 +30,8 @@ export function ProxyPage({state,act,busy,openExits,subscriptions}:{state:Worksp
     ?'按优先级 · '+(state.frontChoice.members?.length??0)+' 个节点'
     :stored?(stored+(state.selections?.[stored]?' · 固定 '+state.selections[stored]:'')):'选择节点';
   const blocked=!!busy||starting||stopping||retry;
-  const status=rt.restorePending?'点击重试恢复原有网络':external?'系统代理已由其他程序更改':verified?(rt.systemProxy?'已接入系统代理':mode==='tun'?'TUN 已接入':'本机端口已就绪'):failed?'保留连接，自动重新检测':retry?retryStatus:starting?'连通验证完成后接入':working?'内核已就绪':selected.length?'当前使用原有网络':'选择订阅后即可连接';
+  const vpn=['android','ios','harmony'].includes(state.host??'');
+  const status=rt.restorePending?'点击重试恢复原有网络':external?'系统代理已由其他程序更改':verified?(vpn?'系统 VPN 已接入':rt.systemProxy?'已接入系统代理':mode==='tun'?'TUN 已接入':'本机端口已就绪'):failed?'保留连接，自动重新检测':retry?retryStatus:starting?'正在验证所选线路':working?'内核已就绪':selected.length?'当前使用原有网络':'选择订阅后即可连接';
   const actual=verified&&!isDirect&&rt.activeFront&&rt.activeFront!==stored?rt.activeFront:'';
   const vendors=selected.map(p=>p.name).join('、');
   const exitSummary=hasRoute?(exitLabel||'等待选择'):(isDirect?'直连':'不使用落地');
@@ -66,7 +67,8 @@ export function ProxyPage({state,act,busy,openExits,subscriptions}:{state:Worksp
         <span><Clock3 size={17}/><small>时长</small><strong>{working?elapsed:'—'}</strong></span>
       </div>
     </section>
-    {mode==='tun'&&!working&&<TunService act={act} busy={busy} locked={starting||stopping||retry||!!rt.restorePending}/>}
+    {mode==='tun'&&!working&&(!state.host?<TunService act={act} busy={busy} locked={starting||stopping||retry||!!rt.restorePending}/>:
+      <div className="tun-service" role="status">{vpn?'通过系统 VPN 按订阅规则接管流量。首次连接需允许 VPN。':state.host==='linux'?'TUN 需要系统授予内核网络管理权限。':'此测试版尚未提供 macOS TUN，请使用规则或全局模式。'}</div>)}
     {rt.proxyWarning&&<p className="inline-alert" role="status">{rt.proxyWarning}</p>}
     <section className="route-panel" aria-label="连接线路">
       <button className="route-row route-button" onClick={subscriptions} title={vendors}><span className="row-symbol"><Layers size={19}/></span><span className="row-label">订阅厂家</span><span className="row-value">{vendors||'选择订阅'}</span><ChevronRight size={16}/></button>

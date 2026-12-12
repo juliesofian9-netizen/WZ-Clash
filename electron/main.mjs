@@ -15,7 +15,7 @@ const headlessSmoke=testing&&!!process.env.WZ_SMOKE;
 const startHidden=headlessSmoke||process.argv.includes('--hidden');
 if(testing)app.setPath('userData',path.resolve(project,'.test-data',headlessSmoke?`smoke-${process.pid}`:'ui-review'));
 else app.setPath('userData',path.join(app.getPath('appData'),'WZ Clash'));
-app.setAppUserModelId(testing?'app.wz.clash.test':'app.wz.clash');
+if(process.platform==='win32')app.setAppUserModelId(testing?'app.wz.clash.test':'app.wz.clash');
 let win;let tray;let service;let quitting=false;let stopping=false;let updateTimer;let pendingDeepLink;
 let traySignature='';
 const devURL=!app.isPackaged&&process.env.WZ_DEV_URL==='http://127.0.0.1:5173'?process.env.WZ_DEV_URL:null;
@@ -31,12 +31,15 @@ function sendDeepLink(url){if(!url.startsWith('wzclash://')||url.length>8192)ret
 function validSender(event){const frame=event.senderFrame;return !!win&&event.sender===win.webContents&&frame===win.webContents.mainFrame&&(frame.url===rendererURL||(devURL&&frame.url.startsWith(devURL+'/')));}
 function assertSender(event){if(!validSender(event))throw new Error('IPC 请求来源无效');}
 async function launch(){
-  if(!await safeStorage.isAsyncEncryptionAvailable())throw new Error('Windows 本地加密不可用，请检查当前用户的登录环境');
-  service=new WZService({root:app.getPath('userData'),resources:app.isPackaged?path.join(process.resourcesPath,'core'):path.join(project,'resources'),codec:{encrypt:text=>safeStorage.encryptStringAsync(text),decrypt:async data=>(await safeStorage.decryptStringAsync(data)).result},adapter:testing?(await import('../test/helpers.mjs')).proxyAdapter():undefined,recovery:app.isPackaged?{register:()=>platform('recover-register',{exe:process.execPath}),unregister:()=>platform('recover-unregister')}:undefined,version:app.getVersion()});
+  if(!await safeStorage.isAsyncEncryptionAvailable()||process.platform==='linux'&&safeStorage.getSelectedStorageBackend()==='basic_text')throw new Error('系统本地加密不可用，请检查当前用户的登录环境');
+  service=new WZService({root:app.getPath('userData'),resources:app.isPackaged?path.join(process.resourcesPath,'core'):path.join(project,'resources'),codec:{encrypt:text=>safeStorage.encryptStringAsync(text),decrypt:async data=>(await safeStorage.decryptStringAsync(data)).result},adapter:testing?(await import('../test/helpers.mjs')).proxyAdapter():undefined,recovery:app.isPackaged&&process.platform==='win32'?{register:()=>platform('recover-register',{exe:process.execPath}),unregister:()=>platform('recover-unregister')}:undefined,version:app.getVersion()});
   await service.init();
   nativeTheme.themeSource=service.vault.data.settings.theme;
-  win=new BrowserWindow({width:980,height:740,minWidth:680,minHeight:540,show:false,title:'WZ Clash',icon:path.join(project,'assets','icon.png'),backgroundColor:nativeTheme.shouldUseDarkColors?'#151827':'#fffefa',titleBarStyle:'hidden',titleBarOverlay:{color:nativeTheme.shouldUseDarkColors?'#151827':'#fffefa',symbolColor:nativeTheme.shouldUseDarkColors?'#f3f1fc':'#223549',height:54},webPreferences:{preload:path.join(here,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,devTools:!app.isPackaged,...(headlessSmoke?{offscreen:true,backgroundThrottling:false}:{})}});
-  Menu.setApplicationMenu(null);
+  win=new BrowserWindow({width:980,height:740,minWidth:680,minHeight:540,show:false,title:'WZ Clash',icon:path.join(project,'assets','icon.png'),backgroundColor:nativeTheme.shouldUseDarkColors?'#151827':'#fffefa',titleBarStyle:process.platform==='win32'?'hidden':'default',titleBarOverlay:process.platform==='win32'?{color:nativeTheme.shouldUseDarkColors?'#151827':'#fffefa',symbolColor:nativeTheme.shouldUseDarkColors?'#f3f1fc':'#223549',height:54}:false,webPreferences:{preload:path.join(here,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,devTools:!app.isPackaged,...(headlessSmoke?{offscreen:true,backgroundThrottling:false}:{})}});
+  if(process.platform==='darwin'){
+    Menu.setApplicationMenu(Menu.buildFromTemplate([{role:'appMenu'},{role:'editMenu'},{role:'windowMenu'}]));
+    app.on('activate',()=>{if(!win.isDestroyed()){win.show();win.focus();}});
+  }else Menu.setApplicationMenu(null);
   const syncVisibility=()=>service.lifecycle.setVisible(win.isVisible()&&!win.isMinimized());
   for(const event of ['show','hide','minimize','restore'])win.on(event,syncVisibility);
   win.webContents.setWindowOpenHandler(({url})=>{
@@ -72,7 +75,7 @@ async function launch(){
   powerMonitor.on('resume',()=>void service.enqueue(()=>service.lifecycle.resumed()).catch(e=>service.log('warn',e.message)));
   if(!headlessSmoke) {
     const icon=nativeImage.createFromPath(path.join(project,'assets','icon.png')).resize({width:20,height:20});
-    tray=new Tray(icon);tray.setToolTip('WZ Clash');tray.on('double-click',()=>{win.show();win.focus();});refreshTray();
+    tray=new Tray(icon);if(process.platform==='darwin')tray.on('click',()=>{win.show();win.focus();});tray.setToolTip('WZ Clash');tray.on('double-click',()=>{win.show();win.focus();});refreshTray();
   }
   if(app.isPackaged)app.setAsDefaultProtocolClient('wzclash');
   await win.loadURL(devURL??rendererURL);
@@ -81,7 +84,7 @@ async function launch(){
   if(headlessSmoke){const {smoke}=await import('./smoke.mjs');const report=await smoke({service,win,evidenceDir:path.join(project,'evidence',`source-ui-${service.version}`),reportName:'desktop-smoke.json'});quitting=true;if(!report.ok){await service.close();app.exit(1);}else app.quit();}
 }
 async function result(fn){try{return{ok:true,data:await fn()};}catch(e){return{ok:false,error:redact(e.message),code:e.code==='WZ_CANCELLED'?'WZ_CANCELLED':undefined};}}
-function updateTitlebar(){if(win&&!win.isDestroyed())win.setTitleBarOverlay({color:nativeTheme.shouldUseDarkColors?'#151827':'#fffefa',symbolColor:nativeTheme.shouldUseDarkColors?'#f3f1fc':'#223549'});}
+function updateTitlebar(){if(process.platform==='win32'&&win&&!win.isDestroyed())win.setTitleBarOverlay({color:nativeTheme.shouldUseDarkColors?'#151827':'#fffefa',symbolColor:nativeTheme.shouldUseDarkColors?'#f3f1fc':'#223549'});}
 function refreshTray(){
   if(!tray||!service)return;
   const running=service.runtime.status.phase==='running',settings=service.vault.data.settings,ready=['running','stopped'].includes(service.runtime.status.phase);

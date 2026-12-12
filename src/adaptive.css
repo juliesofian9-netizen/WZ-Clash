@@ -1,0 +1,146 @@
+/* Window size and input type are independent on foldables and tablets. */
+.app[data-host=darwin] .topbar,.app[data-host=linux] .topbar {padding-right:var(--gutter)}
+[data-native] .theme-picker {margin-left:auto}
+[data-native] .topbar nav {margin-right:0}
+:root[data-native] {font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+[data-native] .app {height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+[data-native] .topbar {padding-inline:var(--gutter);-webkit-app-region:no-drag}
+[data-native] .drawer {inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) auto;height:auto;max-height:none;max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right))}
+[data-native] main,[data-native] .drawer-scroll {overscroll-behavior:contain}
+[data-native] .theme-picker {padding:1px;border-radius:24px}
+[data-native] .theme-picker button {border-radius:22px}
+[data-native] .topbar {height:60px}
+[data-native] button,[data-native] .support-credit a,[data-native] .isp-guide a,[data-native] summary,[data-native] .switch-line {min-height:44px;touch-action:manipulation}
+[data-native] .theme-picker button,[data-native] .icon-button,[data-native] .probe-one {min-width:44px}
+[data-native] .field input,[data-native] input:not([type=checkbox]),[data-native] select,[data-native] textarea {font-size:16px;min-height:44px}
+[data-native] .node-catalog {min-height:115px}
+[data-native] .node-picker .node-browser {min-height:245px}
+[data-native] .switch, [data-native] input[type=checkbox] {-webkit-appearance:checkbox}
+[data-native] input.switch[type=checkbox] {-webkit-appearance:none}
+[data-native] .source-scroll .form-actions {bottom:-1px}
+[data-native] .exit-item-actions {flex-wrap:wrap;gap:5px}
+[data-native] .row-picker #front-node {min-height:44px}
+[data-native] .drawer-footer>span {min-width:0;overflow-wrap:anywhere}
+[data-native] .node-search {flex:1;width:100%}
+[data-native] .error-banner {position:sticky;top:0;z-index:1}
+[data-native] .row-label {flex-shrink:0}
+[data-native] .current-front {max-width:40vw}
+[data-native] .front-label {overflow:hidden}
+[data-native] .support-credit a {min-width:44px}
+[data-native] .support-inner {gap:12px}
+[data-native] .reward-dialog {width:min(406px,92vw);max-height:88vh}
+[data-native] .node-progress {accent-color:var(--accent)}
+@media (min-width:680px) and (max-width:950px) {
+  [data-native] .nav-item {padding-inline:11px}
+  [data-native] .topbar {gap:8px}
+  [data-native] .mode-options button {padding-inline:11px}
+  [data-native] .status-metrics strong {font-size:1rem}
+  [data-native] .node-tools input {width:130px}
+}
+@media (max-width:679px) {
+  [data-native] .app {--gutter:clamp(12px,4vw,21px);position:relative;padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+  [data-native] .topbar {justify-content:space-between;height:56px}
+  [data-native] .topbar .theme-picker {position:absolute;right:var(--gutter)}
+  [data-native] .topbar {position:static}
+  [data-native] .topbar nav {position:absolute;bottom:0;left:0;right:0;border-top:1px solid var(--line);background:var(--nav);padding:5px var(--gutter) calc(5px + env(safe-area-inset-bottom));height:calc(58px + env(safe-area-inset-bottom));gap:7px}
+  [data-native] .nav-item {flex:1;justify-content:center;gap:7px;font-size:15px}
+  [data-native] .nav-item svg {display:block}
+  [data-native] main {padding-block:12px 18px}
+  [data-native] .page-heading {gap:8px;margin-bottom:11px;flex-wrap:wrap}
+  [data-native] h1 {font-size:1.38rem}
+  [data-native] .proxy-foot {font-size:13px;gap:4px;flex-wrap:wrap}
+  [data-native] .proxy-foot>span {gap:4px}
+  [data-native] .last-delay {min-width:44px;padding:4px}
+  [data-native] .action-exits {font-size:14px;padding-inline:10px;margin-left:auto}
+  [data-native] .status-panel {grid-template-columns:minmax(0,1fr);gap:10px}
+  [data-native] .status-top {padding:18px 20px;min-height:171px;gap:16px}
+  [data-native] .status-top h2 {font-size:1.94rem}
+  [data-native] .status-top p {font-size:14px;max-width:15em}
+  [data-native] .power-control {min-height:46px}
+  [data-native] .status-metrics {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;padding:12px 3px}
+  [data-native] .status-metrics>span {flex-wrap:wrap;justify-content:center;gap:4px}
+  [data-native] .status-metrics>span+span {border-top:none;border-left:1px solid var(--line)}
+  [data-native] .status-metrics small {font-size:13px}
+  [data-native] .status-metrics strong {width:100%;text-align:center;font-size:clamp(12px,3.5vw,15px)}
+  [data-native] .route-panel {margin-top:12px}
+  [data-native] .route-row {gap:8px;min-height:57px;padding:7px 12px;font-size:15px}
+  [data-native] .row-symbol {width:28px;height:28px}
+  [data-native] .row-picker,[data-native] .row-value {max-width:55%;font-size:14px}
+  [data-native] .row-picker #front-node {padding-inline:5px;gap:4px}
+  [data-native] .row-value small {display:block}
+  [data-native] .mode-line {flex-wrap:wrap;padding-block:12px}
+  [data-native] .mode-options {width:100%}
+  [data-native] .mode-options button {flex:1;padding-inline:5px}
+  [data-native] .settings-block {padding:17px 14px;gap:11px}
+  [data-native] .settings-icon {width:29px;height:29px}
+  [data-native] .input-action {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  [data-native] .input-action input {width:100%}
+  [data-native] .vendor-row {padding:15px 12px;align-items:flex-start;gap:6px}
+  [data-native] .vendor-choice {gap:6px;align-items:flex-start}
+  [data-native] .row-tools {gap:0}
+  [data-native] .drawer {width:100vw;border:none}
+  [data-native] .drawer-heading,[data-native] .drawer-footer {padding:8px 14px;gap:7px}
+  [data-native] .drawer-heading h2 {font-size:1.09rem}
+  [data-native] .drawer-scroll {padding:12px 14px}
+  [data-native] .form-panel {padding:14px}
+  [data-native] .add-link-row {display:grid;grid-template-columns:minmax(0,1fr)}
+  [data-native] .add-link-row .primary {width:100%}
+  [data-native] .form-pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-native] .switch-tabs button {padding-inline:4px;white-space:normal;font-size:14px}
+  [data-native] .node-mode {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-native] .node-picker .node-browser {display:flex;min-height:335px;gap:8px}
+  [data-native] .node-picker .node-catalog {flex:1}
+  [data-native] .node-picker .node-progress {position:static}
+  [data-native] .node-toolbar button {flex:1}
+  [data-native] .node-tools {gap:6px}
+  [data-native] .node-info {gap:4px}
+  [data-native] .node-info small {font-size:13px}
+  [data-native] .node-filter button {padding-inline:8px}
+  [data-native] .source-scroll .form-actions {padding-block:8px}
+  [data-native] .source-scroll {padding-bottom:0}
+  [data-native] .support-inner {font-size:12px;gap:6px}
+  [data-native] .support-credit {gap:5px}
+  [data-native] .reward-entry:before {margin-right:3px}
+}
+@media (max-width:374px) {
+  [data-native] .brand-mark {width:26px}
+  [data-native] .proxy-foot>span svg {display:none}
+  [data-native] .proxy-foot:has(.last-delay) {order:3;flex-basis:100%;justify-content:space-between}
+  [data-native] .form-pair {grid-template-columns:minmax(0,1fr)}
+  [data-native] .drawer-heading .add-exit {padding-inline:7px}
+  [data-native] .drawer-heading h2 {font-size:1rem}
+  [data-native] .route-row {padding-inline:8px;gap:5px}
+}
+@media (max-height:500px) {
+  [data-native] .status-top {min-height:145px}
+  [data-native] .support-inner {min-height:0;padding-block:0}
+  [data-native] .picker-content {min-height:0}
+  [data-native] .node-picker .node-browser {min-height:355px}
+}
+/* Android 11 shipped with WebView versions without flex-gap. */
+@supports not (aspect-ratio:1) {
+  [data-native] .brand strong,[data-native] .status-top p .state-dot+*,[data-native] .power-control span,
+  [data-native] .nav-item span,[data-native] .support-credit a,[data-native] .reward-entry,
+  [data-native] .proxy-foot,[data-native] .row-label,[data-native] .front-label {margin-left:7px}
+  [data-native] .state-dot,[data-native] .primary svg,[data-native] .subtle svg,
+  [data-native] .node-tools input,[data-native] .status-metrics svg,[data-native] .proxy-foot strong {margin-right:5px}
+  [data-native] .status-top .power-control {margin-top:16px}
+  [data-native] .node-picker .node-browser>*+*,[data-native] .picker-content>*+* {margin-top:9px}
+  [data-native] .status-metrics strong {margin-top:3px}
+  [data-native] .mode-options {margin-top:6px}
+  [data-native] .node-picker .node-browser {min-height:400px}
+  [data-native] .node-picker .ranked-fronts {max-height:125px}
+  [data-native] .drawer {height:100vh;max-height:100vh;top:0;bottom:0}
+  [data-native] .drawer-mark {margin-right:8px}
+  [data-native] .proxy-foot strong {margin-left:4px}
+  [data-native] .reward-dialog {width:min(90vw,370px)}
+}
+@media(max-width:679px) and (max-height:780px) {
+  [data-native] .mode-line .row-label,[data-native] .mode-line .row-symbol {display:none}
+  [data-native] .status-top {min-height:146px;padding-block:12px;gap:10px}
+  [data-native] .mode-line {padding-block:5px}
+  [data-native] .mode-options {margin-top:0}
+  [data-native] .route-row {min-height:50px;padding-block:4px}
+  [data-native] .status-metrics {padding-block:7px}
+  [data-native] .status-top h2 {font-size:1.75rem}
+}

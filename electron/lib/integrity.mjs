@@ -7,11 +7,12 @@ const required=['WZ Clash.exe','resources/app.asar','resources/core/mihomo.exe',
   'resources/app.asar.unpacked/electron/platform.ps1','resources/app.asar.unpacked/electron/sysproxy.ps1',
   ...['wz-clash-service','wz-clash-service-install','wz-clash-service-uninstall','wz-service-client'].map(n=>'resources/core/service/'+n+'.exe')];
 
-export function verifyManifest(content,signature,certificate,version){
+export function verifyManifest(content,signature,certificate,version,platform='win32'){
   const cert=new X509Certificate(certificate);
   if(!verify('sha256',content,cert.publicKey,signature))throw Error('发行清单签名无效');
   const {files,version:recorded}=JSON.parse(content);
-  if(recorded!==version||required.some(f=>!Object.hasOwn(files,f)))throw Error('发行清单版本不符或缺少组件');
+  const expected=platform==='win32'?required:['app.asar','core/mihomo','core/geoip.dat','core/geosite.dat','core/Country.mmdb','core/ASN.mmdb'];
+  if(recorded!==version||expected.some(f=>!Object.hasOwn(files,f)))throw Error('发行清单版本不符或缺少组件');
   for(const [name,digest] of Object.entries(files)){
     if(!/^[a-zA-Z0-9_./ -]+$/.test(name)||name.split('/').some(part=>!part||part==='..'||part==='.')||!/^[0-9a-f]{64}$/.test(digest))
       throw Error('发行清单字段异常');
@@ -20,9 +21,9 @@ export function verifyManifest(content,signature,certificate,version){
 }
 
 let verified;
-export async function verifyRelease(directory,certificate,version){
-  const base=path.resolve(directory),file=path.join(base,'resources','release-manifest.json');
-  const files=verifyManifest(await fs.promises.readFile(file),await fs.promises.readFile(file+'.sig'),certificate,version);
+export async function verifyRelease(directory,certificate,version,platform='win32'){
+  const base=path.resolve(directory),file=path.join(base,platform==='win32'?'resources':'','release-manifest.json');
+  const files=verifyManifest(await fs.promises.readFile(file),await fs.promises.readFile(file+'.sig'),certificate,version,platform);
   for(const [name,expected] of Object.entries(files)){
     const target=path.join(base,name);
     const info=await fs.promises.lstat(target);

@@ -1,0 +1,76 @@
+name: WZMac
+options:
+  deploymentTarget:
+    macOS: "13.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: 2.4.0
+    CURRENT_PROJECT_VERSION: 1
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_OBJC_BRIDGING_HEADER: ../mobile/engine/WZEngine.h
+    OTHER_LDFLAGS: ["$(inherited)", "-lresolv", "-framework", Security, "-framework", SystemConfiguration, "-framework", CoreFoundation, "-framework", Network, "-framework", CoreServices]
+    CODE_SIGN_ENTITLEMENTS: Mac.entitlements
+    GENERATE_INFOPLIST_FILE: YES
+    DEVELOPMENT_TEAM: "$(WZ_TEAM)"
+    WZ_ID: app.wz.clash.mac
+    WZ_GROUP: "$(TeamIdentifierPrefix)$(WZ_ID).shared"
+targets:
+  WZMac:
+    platform: macOS
+    type: application
+    sources:
+      - App/WZApp.swift
+      - Shared.swift
+      - path: ../mobile/www
+        type: folder
+        buildPhase: resources
+      - path: Geo
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(WZ_ID)"
+    info:
+      path: build/Mac-Info.plist
+      properties:
+        CFBundleDisplayName: WZ Clash
+        WZGroup: "$(WZ_GROUP)"
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [wzclash]
+    dependencies:
+      - target: MacPacket
+        embed: true
+      - framework: build/libWZMac.a
+        embed: false
+      - sdk: NetworkExtension.framework
+  MacPacket:
+    platform: macOS
+    type: app-extension
+    sources: [Packet/PacketTunnelProvider.swift, Shared.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(WZ_ID).Packet"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: build/MacPacket-Info.plist
+      properties:
+        CFBundleDisplayName: WZ Clash Tunnel
+        WZGroup: "$(WZ_GROUP)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PacketTunnelProvider"
+    dependencies:
+      - framework: build/libWZMac.a
+        embed: false
+      - sdk: NetworkExtension.framework
+schemes:
+  WZMac:
+    build:
+      targets:
+        WZMac: all
+    run:
+      config: Debug
+    archive:
+      config: Release

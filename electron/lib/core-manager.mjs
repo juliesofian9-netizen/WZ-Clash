@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {coreFile} from './unix.mjs';
 import {createHash} from 'node:crypto';
 import {unzipSync} from 'fflate';
 import {atomicWrite} from './storage.mjs';
@@ -8,7 +9,7 @@ export class CoreManager{
   constructor(service){this.service=service;this.root=path.join(service.root,'cores');}
   async list(){
     const bundled=JSON.parse(await fs.readFile(path.join(this.service.resources,'manifest.json'),'utf8'));
-    const source=bundled.sources.find(p=>p.file==='mihomo.exe');
+    const source=bundled.sources.find(p=>p.file===coreFile);
     const installed=[];
     for(const file of await fs.readdir(this.root).catch(()=>[])){
       if(!/^v[\w.-]+\.json$/.test(file))continue;
@@ -17,7 +18,7 @@ export class CoreManager{
     return [{id:'bundled',version:source.version,sha256:source.sha256,bundled:true,verifiedLocally:true},...installed].map(p=>({...p,active:p.id===(this.service.vault.data.activeCoreId??'bundled')}));
   }
   async resolve(id){
-    if(!id||id==='bundled')return path.join(this.service.resources,'mihomo.exe');
+    if(!id||id==='bundled'||process.platform!=='win32')return path.join(this.service.resources,coreFile);
     if(!/^v\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(id))throw new Error('内核版本标识无效');
     const metadata=JSON.parse(await fs.readFile(path.join(this.root,`${id}.json`),'utf8'));
     const file=path.join(this.root,`${id}.exe`),hash=createHash('sha256').update(await fs.readFile(file)).digest('hex');

@@ -14,7 +14,7 @@ if(app.isPackaged){
   for(const name of ['remote-debugging-port','remote-debugging-pipe','inspect','inspect-brk'])app.commandLine.removeSwitch(name);
   try{
     const cert=fs.readFileSync(new URL('../assets/wz-clash-signing.cer',import.meta.url));
-    await verifyRelease(path.dirname(process.execPath),cert,metadata.version);
+    await verifyRelease(process.platform==='win32'?path.dirname(process.execPath):process.resourcesPath,cert,metadata.version,process.platform);
   }catch{
     if(!guardian&&!validate)dialog.showErrorBox('WZ Clash 文件校验失败','应用或内核文件缺失、被更改或不属于当前版本。请使用原安装包重新安装。已保留本地配置。');
     app.exit(21);
