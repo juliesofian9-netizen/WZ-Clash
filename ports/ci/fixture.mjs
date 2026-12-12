@@ -3,6 +3,7 @@ import http from 'node:http';
 import net from 'node:net';
 const server=http.createServer((req,res)=>{
   if(req.url==='/subscription'){
+    console.log('subscription');
     res.setHeader('content-disposition','attachment; filename="WZ-Lab.yaml"');
     res.setHeader('subscription-userinfo','total=1073741824; download=12582912');
     res.end(JSON.stringify({

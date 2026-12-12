@@ -30,10 +30,16 @@ if [[ "${1:-}" == macos ]]; then
   fi
   exit 0
 fi
-buildslice iphoneos arm64 arm64-apple-ios16.0
-buildslice iphonesimulator arm64 arm64-apple-ios16.0-simulator
-buildslice iphonesimulator amd64 x86_64-apple-ios16.0-simulator
-xcrun lipo -create build/iphonesimulator-*.a -output build/simulator.a
+if [[ "${WZ_ENGINE_CACHE:-}" != hit ]]; then
+  buildslice iphoneos arm64 arm64-apple-ios16.0
+  buildslice iphonesimulator arm64 arm64-apple-ios16.0-simulator
+  if [[ "${WZ_SIM_ARM64_ONLY:-}" == 1 ]]; then
+    cp build/iphonesimulator-arm64.a build/simulator.a
+  else
+    buildslice iphonesimulator amd64 x86_64-apple-ios16.0-simulator
+    xcrun lipo -create build/iphonesimulator-*.a -output build/simulator.a
+  fi
+fi
 if test -d WZEngine.xcframework; then mv WZEngine.xcframework "build/previous-$(date +%s).xcframework"; fi
 xcodebuild -create-xcframework -library build/iphoneos-arm64.a -headers build/headers -library build/simulator.a -headers build/headers -output WZEngine.xcframework
 xcodegen generate --spec lite.yml

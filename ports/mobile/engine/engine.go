@@ -87,7 +87,7 @@ func shutdown() {
 	route.ReCreateServer(&route.Config{})
 	running = false
 }
-func Stop() { mu.Lock(); defer mu.Unlock(); shutdown() }
+func Stop()        { mu.Lock(); defer mu.Unlock(); shutdown() }
 func Active() bool { mu.Lock(); defer mu.Unlock(); return running }
 
 type Request struct {

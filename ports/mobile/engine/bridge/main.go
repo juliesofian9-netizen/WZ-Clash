@@ -30,8 +30,10 @@ func WZStop() { engine.Stop() }
 
 //export WZActive
 func WZActive() C.int {
-    if engine.Active(){return 1}
-    return 0
+	if engine.Active() {
+		return 1
+	}
+	return 0
 }
 
 //export WZHttp

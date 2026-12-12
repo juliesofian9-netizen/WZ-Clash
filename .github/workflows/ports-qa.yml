@@ -42,9 +42,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: mkdir -p .work && gh api repos/MetaCubeX/meta-rules-dat/releases/tags/latest > .work/geo-release.json
+      - uses: actions/cache/restore@v4
+        id: engine
+        with:
+          key: wz-apple-arm64-${{ hashFiles('ports/mobile/engine/**','ports/apple/build.sh') }}
+          path: |
+            ports/apple/build/iphoneos-arm64.a
+            ports/apple/build/simulator.a
       - name: Run iPhone, iPad and Mac integration checks
         if: hashFiles('ports/ci/apple.sh') != ''
+        env:
+          WZ_ENGINE_CACHE: ${{ steps.engine.outputs.cache-hit == 'true' && 'hit' || '' }}
+          WZ_SIM_ARM64_ONLY: '1'
         run: bash ports/ci/apple.sh
+      - uses: actions/cache/save@v4
+        if: always() && steps.engine.outputs.cache-hit != 'true' && hashFiles('ports/apple/build/simulator.a') != ''
+        with:
+          key: ${{ steps.engine.outputs.cache-primary-key }}
+          path: |
+            ports/apple/build/iphoneos-arm64.a
+            ports/apple/build/simulator.a
       - uses: actions/upload-artifact@v6
         if: always() && hashFiles('ports/ci/apple.sh') != ''
         with:

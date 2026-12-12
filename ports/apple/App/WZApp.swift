@@ -73,7 +73,26 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         Task { @MainActor in
             var reply:[String:Any] = ["id":id]
             do { reply["data"] = try await self.handle(action,args) }
-            catch { reply["error"] = action == "validate" ? "订阅校验失败，原配置已保留" : "无法完成操作，请检查网络、VPN 授权和系统状态" }
+            catch {
+                switch action {
+                case "validate": reply["error"]="订阅校验失败，原配置已保留"
+                case "save": reply["error"]="无法加密保存配置，请检查设备钥匙串与应用签名"
+                case "load": reply["error"]="无法读取本地配置，请检查设备钥匙串与应用签名"
+                case "http": reply["error"]="请求失败，请检查网络和地址"
+                case "start":
+                    #if WZ_LITE
+                    reply["error"]="本机代理启动失败，请检查端口和订阅"
+                    #else
+                    reply["error"]="启动失败，请检查线路及系统 VPN 授权"
+                    #endif
+                default: reply["error"]="操作未完成，请重试"
+                }
+                #if targetEnvironment(simulator)
+                if ProcessInfo.processInfo.environment["WZ_UI_TEST"]=="1" {
+                    reply["error"]="\(action): \((error as NSError).domain) \((error as NSError).code)"
+                }
+                #endif
+            }
             guard let bytes = try? JSONSerialization.data(withJSONObject:reply) else { return }
             view?.callAsyncJavaScript("window.wzReply(text)",arguments:["text":String(decoding:bytes,as:UTF8.self)],in:nil,in:.page) { _ in }
         }
@@ -109,7 +128,9 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     }
     #endif
     private func handle(_ action:String,_ args:[String:Any]) async throws -> Any {
+        #if !WZ_LITE
         let preview = args["preview"] as? Bool ?? false
+        #endif
         let config = args["config"] as? String ?? ""
         switch action {
         case "load": return try Shared.read("settings")

@@ -5,6 +5,7 @@ const until=async(test,label,limit=30000)=>{
   const end=Date.now()+limit;
   while(Date.now()<end){
     if(await test()){results.push(label);return}
+    if(document.querySelector('.error-banner'))throw Error(label);
     await sleep(120);
   }
   throw Error(label);

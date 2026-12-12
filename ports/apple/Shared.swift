@@ -17,11 +17,12 @@ enum Shared {
         if status==errSecSuccess,let bytes=value as? Data,bytes.count==32 {
             return SymmetricKey(data:bytes)
         }
-        guard create && status==errSecItemNotFound else {throw WZError.unavailable}
+        guard create && status==errSecItemNotFound else {throw NSError(domain:NSOSStatusErrorDomain,code:Int(status))}
         let newKey=SymmetricKey(size:.bits256)
         attributes[kSecAttrAccessible as String]=kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         attributes[kSecValueData as String]=newKey.withUnsafeBytes {Data($0)}
-        guard SecItemAdd(attributes as CFDictionary,nil)==errSecSuccess else {throw WZError.unavailable}
+        let add=SecItemAdd(attributes as CFDictionary,nil)
+        guard add==errSecSuccess else {throw NSError(domain:NSOSStatusErrorDomain,code:Int(add))}
         return newKey
     }
     static var group: URL {
