@@ -1,0 +1,52 @@
+name: WZLite
+options:
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+    MARKETING_VERSION: 2.4.0
+    CURRENT_PROJECT_VERSION: 1
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WZ_LITE"
+    SWIFT_OBJC_BRIDGING_HEADER: ../mobile/engine/WZEngine.h
+    OTHER_LDFLAGS: ["$(inherited)", "-lresolv", "-framework", Security, "-framework", SystemConfiguration, "-framework", CoreFoundation, "-framework", Network, "-framework", CoreServices]
+    GENERATE_INFOPLIST_FILE: YES
+    PRODUCT_BUNDLE_IDENTIFIER: app.wz.clash.lite
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+targets:
+  WZLite:
+    type: application
+    platform: iOS
+    sources:
+      - App/WZApp.swift
+      - App/Assets.xcassets
+      - Shared.swift
+      - path: ../mobile/www
+        type: folder
+        buildPhase: resources
+      - path: Geo
+        type: folder
+        buildPhase: resources
+    info:
+      path: build/Lite-Info.plist
+      properties:
+        CFBundleDisplayName: WZ Clash
+        UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [wzclash]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortraitUpsideDown]
+    dependencies:
+      - framework: WZEngine.xcframework
+        embed: false
+schemes:
+  WZLite:
+    build:
+      targets:
+        WZLite: all
+    run:
+      config: Debug
+    archive:
+      config: Release

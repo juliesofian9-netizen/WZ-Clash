@@ -9,11 +9,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: wz-ports-${{ github.ref }}
+  group: wz-ports-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
   apple:
+    if: "!contains(github.event.head_commit.message, '[desktop only]') && !contains(github.event.head_commit.message, '[harmony only]')"
     name: macOS, iPhone and iPad
     runs-on: macos-26
     timeout-minutes: 45
@@ -57,6 +58,7 @@ jobs:
           retention-days: 7
 
   harmony:
+    if: "!contains(github.event.head_commit.message, '[desktop only]') && !contains(github.event.head_commit.message, '[apple only]')"
     name: HarmonyOS native HAP
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -91,3 +93,47 @@ jobs:
             .work/harmony/*.txt
           if-no-files-found: warn
           retention-days: 7
+
+  desktop:
+    name: Desktop UI and network • ${{ matrix.runner }}
+    if: "!contains(github.event.head_commit.message, '[apple only]') && !contains(github.event.head_commit.message, '[harmony only]')"
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-26-intel, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Read public release digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mkdir -p .work && gh api repos/MetaCubeX/meta-rules-dat/releases/tags/latest > .work/geo-release.json
+      - name: Load dependencies and check the renderer
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          node --test ports/test/ports.test.mjs
+          node scripts/fetch-core.mjs --geo-only
+          node ports/ci/desktop.mjs
+      - name: Linux desktop session
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgtk-3-0t64 libnss3 libasound2t64 gnome-keyring libsecret-1-0 gsettings-desktop-schemas fonts-noto-cjk
+          dbus-run-session -- xvfb-run -a bash ports/ci/desktop.sh
+      - name: Mac desktop session
+        if: runner.os == 'macOS'
+        run: bash ports/ci/desktop.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: desktop-${{ matrix.runner }}
+          path: evidence/source-ui-2.4.0/
+          retention-days: 5
+          if-no-files-found: warn

@@ -94,6 +94,7 @@ export async function smoke({service,win,evidenceDir,reportName='desktop-smoke.j
     assert.deepEqual(await js('Array.from(document.querySelectorAll(".nav-item span"),e=>e.textContent)'),['代理','订阅','设置']);
     assert.equal(await js('typeof window.wz.importDropped'),'undefined');check('three routes; previous file and foreign-client import interfaces absent');
     assert.equal(service.nativeService,null);
+    if(process.platform==='win32'){
     await button('TUN');await wait(()=>js('!!document.querySelector(".tun-service .primary:not(:disabled)")'),'TUN status');
     await shot('tun-service');
     let approved=false,called=0;
@@ -105,6 +106,11 @@ export async function smoke({service,win,evidenceDir,reportName='desktop-smoke.j
     }finally{service.nativeService=null;}
     await button('规则');await wait(()=>js('!document.querySelector(".tun-service")'));
     check('TUN install button, UAC cancellation, retry and verification with a mock service only');
+    }else{
+      const choices=await js('Array.from(document.querySelectorAll(".mode-options button"),b=>b.textContent)');
+      assert.deepEqual(choices,process.platform==='darwin'?['规则','全局','直连']:['规则','全局','直连','TUN']);
+      check('desktop connection modes match the installed host');
+    }
     await use('document.querySelector(".action-exits")');await button('添加落地代理');
     await wait(()=>js('document.querySelectorAll(".isp-guide a").length===3'),'ISP help');
     const links=JSON.parse(await fs.readFile(new URL('../package.json',import.meta.url),'utf8')).wzIspLinks;
@@ -257,7 +263,7 @@ export async function smoke({service,win,evidenceDir,reportName='desktop-smoke.j
       for(const [index,name] of ['代理','订阅','设置'].entries()){
         await nav(name);await shot('compact-'+index);
         assert.equal(await js('[".topbar","main",".support-bar"].some(s=>{let el=document.querySelector(s);return el.scrollWidth>el.clientWidth+1})'),false);
-        assert.equal(await js('document.querySelector(".theme-picker").getBoundingClientRect().right<=innerWidth-138'),true);
+        assert.equal(await js('document.querySelector(".theme-picker").getBoundingClientRect().right<=innerWidth-'+(process.platform==='win32'?138:0)),true);
       }
       check('three pages fit the minimum width, 20px text, native controls remain clear');
       if(feedback){

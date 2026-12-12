@@ -6,7 +6,7 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {Workbench} from '../../src/Workbench';
 
-const host=window.webkit?.messageHandlers?.wz?'ios':window.WZNative?.platform?.()??'android';
+const host=window.webkit?.messageHandlers?.wz?(window.wzLocalOnly?'ios-lite':'ios'):window.WZNative?.platform?.()??'android';
 document.documentElement.dataset.native=host;
 const service=new MobileService(call,host);
 const ready=service.init();

@@ -73,6 +73,7 @@ function setFront(d,choice){
 export class MobileService{
   constructor(call,host){
     this.call=call;this.host=host;this.listeners=new Set();this.nodeChecks={remote:new Map()};
+    this.localOnly=host==='ios-lite'||host==='harmony-lite';
     this.runtime={status:blank()};this.vault={data:fresh(),save:()=>this.persist(this.vault.data)};
     this.landing=new LandingSources(this);this.queue=Promise.resolve();
     this.retry=idle();
@@ -135,7 +136,12 @@ export class MobileService{
         if(Object.keys(p).some(k=>!['port','theme'].includes(k)))throw Error('设置无效');
         return this.transaction(next=>{next.settings=updatedSettings(next.settings,p)},{signal,apply:'port' in p});
       case 'setResolver':return this.transaction(next=>{next.resolverChoice=checkedResolver(p.mode,p.servers)},{signal});
-      case 'connectionMode':return this.transaction(next=>Object.assign(next.settings,connectionSettings(p.mode)),{signal});
+      case 'connectionMode':
+        if(this.localOnly&&p.mode==='tun')throw Error('本机代理版不支持系统 VPN');
+        return this.transaction(next=>Object.assign(next.settings,connectionSettings(p.mode)),{signal});
+      case 'copyPort':
+        if(!this.localOnly||this.runtime.status.phase!=='running')throw Error('请先连接本机代理');
+        return this.call('copyPort',{port:this.runtime.status.port});
       case 'selectFront':{
         const known=new Set(this.catalog.nodes.map(key));
         if(p.mode==='priority'){
@@ -253,11 +259,11 @@ export class MobileService{
       s.port=ports.port;s.controllerPort=ports.controllerPort;
     }
     const {config,target,front}=mobileConfig(d,s);
-    Object.assign(s,{target,front,vpn:true});
+    Object.assign(s,{target,front,vpn:!this.localOnly});
     this.runtime.status={...blank(),phase:'starting'};this.emit();
     try{
       // Check the selected chain in an isolated process before requesting a system route.
-      await this.preview(config,s,signal,async()=>{await this.delay(s,target)});
+      if(s.vpn)await this.preview(config,s,signal,async()=>{await this.delay(s,target)});
       signal.throwIfAborted();
       await this.call('start',{config,preview:false});
       await this.ready(s,signal);
@@ -337,6 +343,8 @@ export class MobileService{
       const cfg=scope?parseConfig(profile.raw):this.config;
       const minimal={proxies:cfg.proxies??[],rules:['MATCH,REJECT'],'proxy-providers':structuredClone(cfg['proxy-providers']??{}),dns:cfg.dns,hosts:cfg.hosts};
       for(const provider of Object.values(minimal['proxy-providers']))provider['health-check']={enable:false};
+      const live=this.localOnly&&this.runtime.status.phase==='running';
+      if(live)throw Error('请先断开本机代理，再进行独立节点检测。');
       const session=this.session(fresh());
       const run=fn=>this.preview(mobileConfig(d,session,minimal).config,session,signal,fn);
       if(Object.keys(minimal['proxy-providers']).length){

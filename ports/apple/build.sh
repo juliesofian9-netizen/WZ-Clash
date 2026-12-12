@@ -36,6 +36,14 @@ buildslice iphonesimulator amd64 x86_64-apple-ios16.0-simulator
 xcrun lipo -create build/iphonesimulator-*.a -output build/simulator.a
 if test -d WZEngine.xcframework; then mv WZEngine.xcframework "build/previous-$(date +%s).xcframework"; fi
 xcodebuild -create-xcframework -library build/iphoneos-arm64.a -headers build/headers -library build/simulator.a -headers build/headers -output WZEngine.xcframework
+xcodegen generate --spec lite.yml
+if [[ "${1:-}" == lite || "${1:-}" == both ]]; then
+  xcodebuild -project WZLite.xcodeproj -scheme WZLite -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/Lite CODE_SIGNING_ALLOWED=NO build
+  mkdir -p build/ipa/Payload
+  ditto build/Lite/Build/Products/Release-iphoneos/WZLite.app build/ipa/Payload/WZLite.app
+  ditto -c -k --keepParent build/ipa/Payload build/WZ-Clash-iOS-Lite.ipa
+  if [[ "${1:-}" == lite ]]; then exit 0; fi
+fi
 xcodegen generate
 xcodebuild -project WZClash.xcodeproj -scheme WZClash -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
 if [[ -n "${WZ_TEAM:-}" ]]; then

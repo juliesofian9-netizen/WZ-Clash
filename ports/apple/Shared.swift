@@ -26,9 +26,13 @@ enum Shared {
     }
     static var group: URL {
         get throws {
+            #if WZ_LITE
+            return try FileManager.default.url(for:.applicationSupportDirectory,in:.userDomainMask,appropriateFor:nil,create:true)
+            #else
             guard let name = Bundle.main.object(forInfoDictionaryKey: "WZGroup") as? String,
                   let root = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) else { throw WZError.unavailable }
             return root
+            #endif
         }
     }
     static func folder(_ name: String) throws -> URL {

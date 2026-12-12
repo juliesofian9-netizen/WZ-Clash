@@ -1,6 +1,8 @@
 import SwiftUI
 import WebKit
+#if !WZ_LITE
 import NetworkExtension
+#endif
 #if os(macOS)
 import AppKit
 #else
@@ -38,6 +40,9 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     func create() -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        #if WZ_LITE
+        config.userContentController.addUserScript(WKUserScript(source:"window.wzLocalOnly=true",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        #endif
         config.userContentController.add(self, name:"wz")
         let v = WKWebView(frame:.zero, configuration: config)
         v.navigationDelegate = self
@@ -73,6 +78,23 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             view?.callAsyncJavaScript("window.wzReply(text)",arguments:["text":String(decoding:bytes,as:UTF8.self)],in:nil,in:.page) { _ in }
         }
     }
+    #if targetEnvironment(simulator)
+    func webView(_ webView:WKWebView, didFinish navigation:WKNavigation!) {
+        guard ProcessInfo.processInfo.environment["WZ_UI_TEST"] == "1",
+              let url=Bundle.main.url(forResource:"acceptance",withExtension:"js"),
+              let code=try? String(contentsOf:url,encoding:.utf8) else{return}
+        let out=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+        webView.callAsyncJavaScript(code,arguments:[:],in:nil,in:.page){ result in
+            let text:String
+            switch result {
+            case .success(let value): text=(value as? String) ?? "no result"
+            case .failure(let error): text="failed: "+error.localizedDescription
+            }
+            try? text.write(to:out.appendingPathComponent("ui-result.json"),atomically:true,encoding:.utf8)
+        }
+    }
+    #endif
+    #if !WZ_LITE
     private func manager() async throws -> NETunnelProviderManager {
         let id = Bundle.main.bundleIdentifier! + ".Packet"
         let list = try await NETunnelProviderManager.loadAllFromPreferences()
@@ -85,6 +107,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         manager.localizedDescription = "WZ Clash"
         return manager
     }
+    #endif
     private func handle(_ action:String,_ args:[String:Any]) async throws -> Any {
         let preview = args["preview"] as? Bool ?? false
         let config = args["config"] as? String ?? ""
@@ -106,6 +129,15 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             return try JSONSerialization.jsonObject(with:Data(String(cString:result).utf8))
         case "validate":
             guard WZValidate(config,try Shared.stage("preview"))==0 else {throw WZError.rejected}
+        #if WZ_LITE
+        case "copyPort":
+            guard let port=args["port"] as? Int,(1024...65535).contains(port),WZActive()==1 else{throw WZError.rejected}
+            await MainActor.run { UIPasteboard.general.string="127.0.0.1:"+String(port) }
+        case "status": return WZActive()==1
+        case "start":
+            guard WZStart(config,try Shared.stage("preview"),0)==0 else {throw WZError.unavailable}
+        case "stop","cancel": WZStop()
+        #else
         case "status": return try await manager().connection.status == .connected
         case "start":
             if preview {
@@ -137,6 +169,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                 }
                 throw WZError.unavailable
             }
+        #endif
         default: throw WZError.rejected
         }
         return true

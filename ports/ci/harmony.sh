@@ -15,12 +15,15 @@ echo 'fb964dc01cd385abc9f4d19eb96fa69f841e3a64b87ac94508ae48a8268cee06  sdk.ab' 
 cat sdk.aa sdk.ab | tar -xzf -
 export HOS_SDK_HOME="$RUNNER_TEMP/command-line-tools/sdk"
 export OHOS_NATIVE_HOME="$HOS_SDK_HOME/default/openharmony/native"
+export DEVECO_SDK_HOME="$HOS_SDK_HOME"
+export OHOS_NDK_HOME="$HOS_SDK_HOME/default/openharmony"
 export PATH="$RUNNER_TEMP/command-line-tools/bin:$PATH"
 cat "$HOS_SDK_HOME/default/sdk-pkg.json" | tee "$out/sdk.txt"
 cd "$root"
+ls "$OHOS_NATIVE_HOME/sysroot/usr/include" | head -15 || true
 python3 ports/harmony/build.py
 cd ports/harmony
 ohpm install
-hvigorw assembleHap --mode module -p module=entry@default -p product=default -p buildMode=debug --no-daemon
+hvigorw --mode module -p module=entry@default -p product=default -p buildMode=debug assembleHap --no-daemon
 find entry/build -name '*.hap' -print -exec cp {} "$out" \;
 test -n "$(find "$out" -name '*.hap' -print -quit)"

@@ -19,6 +19,12 @@ if '--resources' in sys.argv:sys.exit(0)
 sdk=Path(os.environ['OHOS_NATIVE_HOME'])
 clang=sdk/'llvm/bin'/('clang.exe' if os.name=='nt' else 'clang')
 sysroot=sdk/'sysroot'
-env=dict(os.environ,GOOS='linux',GOARCH='arm64',CGO_ENABLED='1',CC=f'"{clang}" --target=aarch64-linux-ohos --sysroot="{sysroot}"')
+if not (sysroot/'usr/include/stdlib.h').is_file():raise SystemExit('Missing HarmonyOS NDK headers')
+# Go quotes complete arguments in CC. Quotes after --sysroot= were passed
+# literally and made clang use the host's glibc headers on Linux.
+include=sysroot/'usr/include'
+target='aarch64-linux-ohos'
+cc=f'"{clang}" --target={target} "--sysroot={sysroot}" -nostdlibinc -isystem "{include/target}" -isystem "{include}"'
+env=dict(os.environ,GOOS='linux',GOARCH='arm64',CGO_ENABLED='1',CC=cc,CGO_CFLAGS='-O2 -fPIC',CGO_LDFLAGS='-fuse-ld=lld -rtlib=compiler-rt --unwindlib=libunwind')
 subprocess.run(['go','build','-mod=mod','-tags','with_gvisor','-trimpath','-buildmode=c-archive','-ldflags','-s -w -X github.com/metacubex/mihomo/constant.Version=v1.19.33','-o',str(entry/'cpp/libwz.a'),'./bridge'],cwd=engine,env=env,check=True)
 

@@ -5,7 +5,7 @@ export type Strategy='priority'|'auto';
 export type NodeItem={name:string;provider?:string;type?:string;front?:boolean};
 export type Measurement={state:'testing'|'queued'|'ok'|'timeout'|'failed';delay?:number;at?:number};
 export type Workspace=Pick<ExtendedState,'version'|'activeId'|'activeLandingId'|'upstreams'|'fallbackCatalog'|'reconnect'>&{
-  host?:'android'|'ios'|'harmony'|'darwin'|'linux';
+  host?:'android'|'ios'|'harmony'|'ios-lite'|'harmony-lite'|'darwin'|'linux';
   profiles:Array<Pick<ExtendedState['profiles'][number],'id'|'name'|'source'|'urlHost'|'nodes'|'usage'|'updatedAt'>&{error:boolean}>;
   settings:Pick<ExtendedState['settings'],'mode'|'port'|'tun'|'theme'|'fontSize'>;
   selectedProfileIds:string[];
