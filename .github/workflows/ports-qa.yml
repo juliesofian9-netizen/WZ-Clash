@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   apple:
-    if: "!contains(github.event.head_commit.message, '[desktop only]') && !contains(github.event.head_commit.message, '[harmony only]') && !contains(github.event.head_commit.message, '[native checks]')"
+    if: "!contains(github.event.head_commit.message, '[mac extension]') && !contains(github.event.head_commit.message, '[desktop only]') && !contains(github.event.head_commit.message, '[harmony only]') && !contains(github.event.head_commit.message, '[native checks]')"
     name: macOS, iPhone and iPad
     runs-on: macos-26
     timeout-minutes: 45
@@ -75,7 +75,7 @@ jobs:
           retention-days: 7
 
   harmony:
-    if: "!contains(github.event.head_commit.message, '[desktop only]') && !contains(github.event.head_commit.message, '[apple only]')"
+    if: "!contains(github.event.head_commit.message, '[mac extension]') && !contains(github.event.head_commit.message, '[desktop only]') && !contains(github.event.head_commit.message, '[apple only]')"
     name: HarmonyOS native HAP
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -113,7 +113,7 @@ jobs:
 
   desktop:
     name: Desktop UI and network • ${{ matrix.runner }}
-    if: "!contains(github.event.head_commit.message, '[apple only]') && !contains(github.event.head_commit.message, '[harmony only]')"
+    if: "!contains(github.event.head_commit.message, '[mac extension]') && !contains(github.event.head_commit.message, '[apple only]') && !contains(github.event.head_commit.message, '[harmony only]')"
     strategy:
       fail-fast: false
       matrix:
@@ -193,5 +193,5 @@ jobs:
           command -v xcodegen || brew install xcodegen
           bash ports/apple/build.sh macos
           app=ports/apple/build/MacDerived/Build/Products/Release/WZMac.app
-          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/WZMac"
-          lipo -verify_arch arm64 x86_64 "$app/Contents/PlugIns/MacPacket.appex/Contents/MacOS/MacPacket"
+          lipo "$app/Contents/MacOS/WZMac" -verify_arch arm64 x86_64
+          lipo "$app/Contents/PlugIns/MacPacket.appex/Contents/MacOS/MacPacket" -verify_arch arm64 x86_64
