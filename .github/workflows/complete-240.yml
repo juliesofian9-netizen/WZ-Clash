@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   reproduce:
-    if: github.repository == 'juliesofian9-netizen/WZ-Clash' && github.event.before == '10888df190b34f00d395937756f6a616d97af941'
+    if: github.repository == 'juliesofian9-netizen/WZ-Clash' && github.event.before == 'c3a7d694c7eef851cdcef48907180432384254db'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -15,7 +15,7 @@ jobs:
         with:
           ref: 10888df190b34f00d395937756f6a616d97af941
           persist-credentials: false
-      - name: Reproduce only the byte-identical Intel ZIP and checksum file
+      - name: Reproduce the verified ZIPs with portable directory and resource permissions
         shell: python
         run: |
           # Reproduce the verified Intel archive from its original inputs. The existing
@@ -27,7 +27,7 @@ jobs:
           work.mkdir(exist_ok=True)
           release=root/'release'
           release.mkdir(exist_ok=True)
-          recipe=json.loads("{\"dates\":[[1980,1,1,0,0,0],[2026,12,12,23,59,36],[2026,12,12,23,59,46],[2026,12,13,0,0,56],[2026,12,13,0,0,58],[2026,12,13,0,1,0],[2026,12,13,0,1,2]],\"order\":\"65500005665665665554554444444444555544554455445544445555554455445544444444554444554444445555554455555544555555445544444444555544444455444444554444555555445544444455445555555544555544444444445544554455555544445555444554444554455554444554444445544444444444455445555554444444455444444445544444455444444445555445544445555554444554444444444555444455555544444444445544444455444455554455444444554444444444444444554455444444445544554444554444554444555445555444455554544444466050056655660500566556605005655666605655656656556566365563665655656655652332333322222223333333333333333333333333333333333223333333333333313366\",\"members\":\"dad156df8659c7755d7d4b3a3327588edbc2ae453e07eeab517cd7e1c907766f\",\"files\":{\"core/manifest.json\":\"ewogICJidWlsdEF0IjogIjIwMjYtMTEtMTZUMDg6NTQ6MTYuODA1WiIsCiAgInNvdXJjZXMiOiBbCiAgICB7CiAgICAgICJmaWxlIjogImdlb2lwLmRhdCIsCiAgICAgICJzb3VyY2UiOiAiRXhpc3RpbmcgbG9jYWwgQ2xhc2ggVmVyZ2UgZ2VvZGF0YSBjYWNoZSIsCiAgICAgICJzaGEyNTYiOiAiMDZjMWQ1MGQwMDEzYWY1N2ZmZTc4YzVhZjkzZjBkYzZhYTk5ODg5MGYzZWUyMzEzOTM4MTZmOTExNzgxMGM0YSIKICAgIH0sCiAgICB7CiAgICAgICJmaWxlIjogImdlb3NpdGUuZGF0IiwKICAgICAgInNvdXJjZSI6ICJFeGlzdGluZyBsb2NhbCBDbGFzaCBWZXJnZSBnZW9kYXRhIGNhY2hlIiwKICAgICAgInNoYTI1NiI6ICIzZmVlOWI4NGVmY2UxZWYxNDI5NzRhMThiNDhiOWIxMmQyY2Y4Y2NiODAxN2RkNGVjMTZlMzkwNmJjYjdkYTY5IgogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAiQ291bnRyeS5tbWRiIiwKICAgICAgInNvdXJjZSI6ICJFeGlzdGluZyBsb2NhbCBDbGFzaCBWZXJnZSBnZW9kYXRhIGNhY2hlIiwKICAgICAgInNoYTI1NiI6ICJmNjA0ZDU0ZWIzZDVhNmZkYWI5NzQ3YzBjNjJmMGI0ODkxMzRiNmQ5NGRmOWU5ZWIyMGYxYzVlMmE1MzdkYmZhIgogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAiQVNOLm1tZGIiLAogICAgICAic291cmNlIjogIkV4aXN0aW5nIGxvY2FsIENsYXNoIFZlcmdlIGdlb2RhdGEgY2FjaGUiLAogICAgICAic2hhMjU2IjogIjMxNjliOWVhN2RhZDc2MmY2ODM3Yjk1NDA4ZGFkYzExNzNmNDdiZTMzYmUyZDgzYjZjOTBlNjdhNTdhN2ViMmUiCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJtaWhvbW8iLAogICAgICAidmVyc2lvbiI6ICJ2MS4xOS4zMyIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL01ldGFDdWJlWC9taWhvbW8vcmVsZWFzZXMvZG93bmxvYWQvdjEuMTkuMzMvbWlob21vLWRhcndpbi1hbWQ2NC1jb21wYXRpYmxlLXYxLjE5LjMzLmd6IiwKICAgICAgImFyY2hpdmVTaGEyNTYiOiAiZWVmZTk2N2I3NDMxMmY3MGI2NGVmYTBkZmE1NDkyOWQwMGM3YWY4ZTk0NDE2ZTFiMTJkZjA5ODYzYTQwZjM1YiIsCiAgICAgICJzaGEyNTYiOiAiOTdiMDA0ODE1OTg2ODE3MjQ5YzliZjBlMmI1ODNhM2NjMGVlODUxMzBkZWI2ZWFmYWIwMDViNDQ4ZDQ2NzA4OSIKICAgIH0KICBdCn0=\",\"release-manifest.json\":\"eyJ2ZXJzaW9uIjoiMi40LjAiLCJmaWxlcyI6eyJhcHAuYXNhciI6ImM5ZTZhMmMzODg5MjgxZjM0MTRmYTJhZDM2ZTc5MTlmYWQxMTQ5MWYyNTFiZGEzZDM2ZWRlNDk0YzYzOGQ2YTYiLCJjb3JlL0FTTi5tbWRiIjoiMzE2OWI5ZWE3ZGFkNzYyZjY4MzdiOTU0MDhkYWRjMTE3M2Y0N2JlMzNiZTJkODNiNmM5MGU2N2E1N2E3ZWIyZSIsImNvcmUvQ291bnRyeS5tbWRiIjoiZjYwNGQ1NGViM2Q1YTZmZGFiOTc0N2MwYzYyZjBiNDg5MTM0YjZkOTRkZjllOWViMjBmMWM1ZTJhNTM3ZGJmYSIsImNvcmUvZ2VvaXAuZGF0IjoiMDZjMWQ1MGQwMDEzYWY1N2ZmZTc4YzVhZjkzZjBkYzZhYTk5ODg5MGYzZWUyMzEzOTM4MTZmOTExNzgxMGM0YSIsImNvcmUvZ2Vvc2l0ZS5kYXQiOiIzZmVlOWI4NGVmY2UxZWYxNDI5NzRhMThiNDhiOWIxMmQyY2Y4Y2NiODAxN2RkNGVjMTZlMzkwNmJjYjdkYTY5IiwiY29yZS9tYW5pZmVzdC5qc29uIjoiMDZkM2MxMmZkMGYwNDc3MjllZDQ2MmY1YTM5MDdiZjk5OGM2NDUzZDVkNGU3ZWI1OTk4Y2IxNjE1MjExYjg4YSIsImNvcmUvbWlob21vIjoiOTdiMDA0ODE1OTg2ODE3MjQ5YzliZjBlMmI1ODNhM2NjMGVlODUxMzBkZWI2ZWFmYWIwMDViNDQ4ZDQ2NzA4OSJ9fQ==\",\"release-manifest.json.sig\":\"uOVMfYC1UyflLBJrYY9pn4YVFpxpuCfLmorygdzk63dMasxjsbkwPoS9i8UclYhm4dhzH45eHGMgDGuF7ApsDWAqlNexANG170r/oJ7DUBs+MGXM8ubSzj3YhwyCylg8OzJfXnI8hcrReZAokoUeOl9USXjGtPfh9rReR6aRS031cKYOGNQJTsdjQk16osme8indPbIqZ1fP7JsEF3aNZSpOE/gNV9lrqSL5fgVELH3ZWTGWlPLF8HN4m5eZfx53Cv7YFRdwmWq2TI2b8wl82MpfKwf54d/fArc+S9rrFB6LY7DmZlADtgMJoOeoP4piB4Xj0doY01ZjIIGzcc8oESNL+GO1vEPLZJzxzZrtntUAW50jgmIlPhL3bW2IZLobuHEBuSQU1OM/4PVGKPzQgZUmN1HFd+S5mT+lDfZx4p+1QeLbPL3mLVXt0T1hV6T8qbEc2OfeYS3tFL13nOjBLNwlURer2e1+1MqIwXhCbKrSBHt0lEwm5QVumw2L14a+\"},\"sha\":\"ae74b0a0b643eb47c66330a263d5c38fadb6c8ae4caa42da5950cf1b4ccd9a4b\",\"header\":\"1f2e154d4866009d0a90b29192849b3d5ef0c1ae6121f820c4c1292e281c292e\",\"sums\":\"ZWMxNjBkNjc2NjkyMzZkNWM5ZTNiZDQ0ZmQ2OTU2NGQ4NjkyZTZlNmRjOTcwNGE4OGY1M2I2MDlkYjU0N2U3NyAgV1otQ2xhc2gtMi40LjAtQW5kcm9pZC5hcGsNCjI2ZDE4YjQxNDE4MzI1ZDcxNTlkODhiZWFjNTQ4ODI3MGQ0NTM0OGIwZmZlN2NiZjZlNDNjMWU2YjNkNmE5ZjQgIFdaLUNsYXNoLTIuNC4wLUxpbnV4LWFybTY0LmRlYg0KMmZmOTkxMGViMmQ3NDY4ZmI4N2I5NTE4MWU3Mzg2NzEyMGU3YjM2MDgyOTQwMjQ2M2JlY2EzMTEyZDA1MjRkZSAgV1otQ2xhc2gtMi40LjAtTGludXgteDY0LmRlYg0KNjNkODFjYmYwNTVmYjUxMjkxODRhYmJhYThjOGMyYjIzOGU1ZDAyMmI2YjY5ZTc5NTNjZWEwZGFjM2VlYzE3ZSAgV1otQ2xhc2gtMi40LjAtbWFjT1MtYXJtNjQuemlwDQphZTc0YjBhMGI2NDNlYjQ3YzY2MzMwYTI2M2Q1YzM4ZmFkYjZjOGFlNGNhYTQyZGE1OTUwY2YxYjRjY2Q5YTRiICBXWi1DbGFzaC0yLjQuMC1tYWNPUy14NjQuemlwDQoyMjkyMjg1ZTUxNDc0OTBkNzlkOWE1YTE4ZWZlMzliNmUwNmU0YmU4ODQ1MTMyNmMzOGU0N2M5NzE0NTE3ZjdmICBXWi1DbGFzaC0yLjQuMC1TZXR1cC5leGUNCg==\"}")
+          recipe=json.loads("{\"dates\":[[1980,1,1,0,0,0],[2026,12,12,23,59,36],[2026,12,12,23,59,46],[2026,12,13,0,0,56],[2026,12,13,0,0,58],[2026,12,13,0,1,0],[2026,12,13,0,1,2]],\"order\":\"65500005665665665554554444444444555544554455445544445555554455445544444444554444554444445555554455555544555555445544444444555544444455444444554444555555445544444455445555555544555544444444445544554455555544445555444554444554455554444554444445544444444444455445555554444444455444444445544444455444444445555445544445555554444554444444444555444455555544444444445544444455444455554455444444554444444444444444554455444444445544554444554444554444555445555444455554544444466050056655660500566556605005655666605655656656556566365563665655656655652332333322222223333333333333333333333333333333333223333333333333313366\",\"members\":\"dad156df8659c7755d7d4b3a3327588edbc2ae453e07eeab517cd7e1c907766f\",\"files\":{\"core/manifest.json\":\"ewogICJidWlsdEF0IjogIjIwMjYtMTEtMTZUMDg6NTQ6MTYuODA1WiIsCiAgInNvdXJjZXMiOiBbCiAgICB7CiAgICAgICJmaWxlIjogImdlb2lwLmRhdCIsCiAgICAgICJzb3VyY2UiOiAiRXhpc3RpbmcgbG9jYWwgQ2xhc2ggVmVyZ2UgZ2VvZGF0YSBjYWNoZSIsCiAgICAgICJzaGEyNTYiOiAiMDZjMWQ1MGQwMDEzYWY1N2ZmZTc4YzVhZjkzZjBkYzZhYTk5ODg5MGYzZWUyMzEzOTM4MTZmOTExNzgxMGM0YSIKICAgIH0sCiAgICB7CiAgICAgICJmaWxlIjogImdlb3NpdGUuZGF0IiwKICAgICAgInNvdXJjZSI6ICJFeGlzdGluZyBsb2NhbCBDbGFzaCBWZXJnZSBnZW9kYXRhIGNhY2hlIiwKICAgICAgInNoYTI1NiI6ICIzZmVlOWI4NGVmY2UxZWYxNDI5NzRhMThiNDhiOWIxMmQyY2Y4Y2NiODAxN2RkNGVjMTZlMzkwNmJjYjdkYTY5IgogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAiQ291bnRyeS5tbWRiIiwKICAgICAgInNvdXJjZSI6ICJFeGlzdGluZyBsb2NhbCBDbGFzaCBWZXJnZSBnZW9kYXRhIGNhY2hlIiwKICAgICAgInNoYTI1NiI6ICJmNjA0ZDU0ZWIzZDVhNmZkYWI5NzQ3YzBjNjJmMGI0ODkxMzRiNmQ5NGRmOWU5ZWIyMGYxYzVlMmE1MzdkYmZhIgogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAiQVNOLm1tZGIiLAogICAgICAic291cmNlIjogIkV4aXN0aW5nIGxvY2FsIENsYXNoIFZlcmdlIGdlb2RhdGEgY2FjaGUiLAogICAgICAic2hhMjU2IjogIjMxNjliOWVhN2RhZDc2MmY2ODM3Yjk1NDA4ZGFkYzExNzNmNDdiZTMzYmUyZDgzYjZjOTBlNjdhNTdhN2ViMmUiCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJtaWhvbW8iLAogICAgICAidmVyc2lvbiI6ICJ2MS4xOS4zMyIsCiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL01ldGFDdWJlWC9taWhvbW8vcmVsZWFzZXMvZG93bmxvYWQvdjEuMTkuMzMvbWlob21vLWRhcndpbi1hbWQ2NC1jb21wYXRpYmxlLXYxLjE5LjMzLmd6IiwKICAgICAgImFyY2hpdmVTaGEyNTYiOiAiZWVmZTk2N2I3NDMxMmY3MGI2NGVmYTBkZmE1NDkyOWQwMGM3YWY4ZTk0NDE2ZTFiMTJkZjA5ODYzYTQwZjM1YiIsCiAgICAgICJzaGEyNTYiOiAiOTdiMDA0ODE1OTg2ODE3MjQ5YzliZjBlMmI1ODNhM2NjMGVlODUxMzBkZWI2ZWFmYWIwMDViNDQ4ZDQ2NzA4OSIKICAgIH0KICBdCn0=\",\"release-manifest.json\":\"eyJ2ZXJzaW9uIjoiMi40LjAiLCJmaWxlcyI6eyJhcHAuYXNhciI6ImM5ZTZhMmMzODg5MjgxZjM0MTRmYTJhZDM2ZTc5MTlmYWQxMTQ5MWYyNTFiZGEzZDM2ZWRlNDk0YzYzOGQ2YTYiLCJjb3JlL0FTTi5tbWRiIjoiMzE2OWI5ZWE3ZGFkNzYyZjY4MzdiOTU0MDhkYWRjMTE3M2Y0N2JlMzNiZTJkODNiNmM5MGU2N2E1N2E3ZWIyZSIsImNvcmUvQ291bnRyeS5tbWRiIjoiZjYwNGQ1NGViM2Q1YTZmZGFiOTc0N2MwYzYyZjBiNDg5MTM0YjZkOTRkZjllOWViMjBmMWM1ZTJhNTM3ZGJmYSIsImNvcmUvZ2VvaXAuZGF0IjoiMDZjMWQ1MGQwMDEzYWY1N2ZmZTc4YzVhZjkzZjBkYzZhYTk5ODg5MGYzZWUyMzEzOTM4MTZmOTExNzgxMGM0YSIsImNvcmUvZ2Vvc2l0ZS5kYXQiOiIzZmVlOWI4NGVmY2UxZWYxNDI5NzRhMThiNDhiOWIxMmQyY2Y4Y2NiODAxN2RkNGVjMTZlMzkwNmJjYjdkYTY5IiwiY29yZS9tYW5pZmVzdC5qc29uIjoiMDZkM2MxMmZkMGYwNDc3MjllZDQ2MmY1YTM5MDdiZjk5OGM2NDUzZDVkNGU3ZWI1OTk4Y2IxNjE1MjExYjg4YSIsImNvcmUvbWlob21vIjoiOTdiMDA0ODE1OTg2ODE3MjQ5YzliZjBlMmI1ODNhM2NjMGVlODUxMzBkZWI2ZWFmYWIwMDViNDQ4ZDQ2NzA4OSJ9fQ==\",\"release-manifest.json.sig\":\"uOVMfYC1UyflLBJrYY9pn4YVFpxpuCfLmorygdzk63dMasxjsbkwPoS9i8UclYhm4dhzH45eHGMgDGuF7ApsDWAqlNexANG170r/oJ7DUBs+MGXM8ubSzj3YhwyCylg8OzJfXnI8hcrReZAokoUeOl9USXjGtPfh9rReR6aRS031cKYOGNQJTsdjQk16osme8indPbIqZ1fP7JsEF3aNZSpOE/gNV9lrqSL5fgVELH3ZWTGWlPLF8HN4m5eZfx53Cv7YFRdwmWq2TI2b8wl82MpfKwf54d/fArc+S9rrFB6LY7DmZlADtgMJoOeoP4piB4Xj0doY01ZjIIGzcc8oESNL+GO1vEPLZJzxzZrtntUAW50jgmIlPhL3bW2IZLobuHEBuSQU1OM/4PVGKPzQgZUmN1HFd+S5mT+lDfZx4p+1QeLbPL3mLVXt0T1hV6T8qbEc2OfeYS3tFL13nOjBLNwlURer2e1+1MqIwXhCbKrSBHt0lEwm5QVumw2L14a+\"},\"sha\":\"aba9c810b645a801fd63b0563d998c1523f59a00d0109a77b51f960b1b98208b\",\"header\":\"1f2e154d4866009d0a90b29192849b3d5ef0c1ae6121f820c4c1292e281c292e\",\"sums\":\"ZWMxNjBkNjc2NjkyMzZkNWM5ZTNiZDQ0ZmQ2OTU2NGQ4NjkyZTZlNmRjOTcwNGE4OGY1M2I2MDlkYjU0N2U3NyAgV1otQ2xhc2gtMi40LjAtQW5kcm9pZC5hcGsNCjI2ZDE4YjQxNDE4MzI1ZDcxNTlkODhiZWFjNTQ4ODI3MGQ0NTM0OGIwZmZlN2NiZjZlNDNjMWU2YjNkNmE5ZjQgIFdaLUNsYXNoLTIuNC4wLUxpbnV4LWFybTY0LmRlYg0KMmZmOTkxMGViMmQ3NDY4ZmI4N2I5NTE4MWU3Mzg2NzEyMGU3YjM2MDgyOTQwMjQ2M2JlY2EzMTEyZDA1MjRkZSAgV1otQ2xhc2gtMi40LjAtTGludXgteDY0LmRlYg0KMzBlZmM2NTc3MTJiYzQwYzBkZmQwMzVmNzU0ZmI4YmEzOTQzMWU5ODE3ODQ0MmYyYjEzOGE1YmUwM2RjZjJiZSAgV1otQ2xhc2gtMi40LjAtbWFjT1MtYXJtNjQuemlwDQphYmE5YzgxMGI2NDVhODAxZmQ2M2IwNTYzZDk5OGMxNTIzZjU5YTAwZDAxMDlhNzdiNTFmOTYwYjFiOTgyMDhiICBXWi1DbGFzaC0yLjQuMC1tYWNPUy14NjQuemlwDQoyMjkyMjg1ZTUxNDc0OTBkNzlkOWE1YTE4ZWZlMzliNmUwNmU0YmU4ODQ1MTMyNmMzOGU0N2M5NzE0NTE3ZjdmICBXWi1DbGFzaC0yLjQuMC1TZXR1cC5leGUNCg==\"}")
           def sha(data):return hashlib.sha256(data).hexdigest()
           def fetch(url,out,expected):
               if not out.exists():
@@ -73,10 +73,28 @@ jobs:
           if sha(restored.read_bytes())!=recipe['sha']:raise ValueError('Release blocked: not byte-identical')
           os.replace(restored,target/intel)
           (target/(prefix+'SHA256SUMS.txt')).write_bytes(base64.b64decode(recipe['sums']))
+          # Normalize permissions copied from a Windows mount without changing any
+          # regular file contents, executable flags on native helpers, or symlinks.
+          import stat
+          with zipfile.ZipFile(work/arm) as src,zipfile.ZipFile(target/arm,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as dst:
+              for item in src.infolist():
+                  data=src.read(item)
+                  if not stat.S_ISLNK(item.external_attr>>16) and item.external_attr>>16 & 0o022:
+                      value=0o755 if item.is_dir() else 0o644
+                      item.external_attr=(item.external_attr&~(0o777<<16))|(value<<16)
+                  dst.writestr(item,data,compresslevel=5)
+          assert sha((target/arm).read_bytes())=='30efc657712bc40c0dfd035f754fb8ba39431e98178442f2b138a5be03dcf2be'
+          for name in (arm,intel):
+              with zipfile.ZipFile(target/name) as archive:
+                  assert archive.testzip() is None
+                  assert all(stat.S_ISLNK(i.external_attr>>16) or not ((i.external_attr>>16)&0o022) for i in archive.infolist())
+                  print(name,'verified',sha((target/name).read_bytes()))
+          
       - uses: actions/upload-artifact@v6
         with:
           name: verified-240
           path: |
+            release/WZ-Clash-2.4.0-macOS-arm64.zip
             release/WZ-Clash-2.4.0-macOS-x64.zip
             release/WZ-Clash-2.4.0-SHA256SUMS.txt
           if-no-files-found: error
@@ -111,16 +129,19 @@ jobs:
               return {x['name']:x for x in rel['assets']}
           def digest(f):return hashlib.sha256(Path(f).read_bytes()).hexdigest()
           names=['WZ-Clash-2.4.0-macOS-x64.zip','WZ-Clash-2.4.0-SHA256SUMS.txt']
-          for name,h in zip(names,['ae74b0a0b643eb47c66330a263d5c38fadb6c8ae4caa42da5950cf1b4ccd9a4b','e588e8fb3e8b260adbc8d7a4a9bdde00b5b044b651766b4b26d91f8b7a504b47']):
+          for name,h in zip(names,['aba9c810b645a801fd63b0563d998c1523f59a00d0109a77b51f960b1b98208b','2a16bedd2222fadebeac5c91f0a5df94a40e472567e45571eae7a63425d4c7a0']):
               if digest(name)!=h:raise RuntimeError('Local digest mismatch '+name)
           expected={name:sha for sha,name in [s.split('  ') for s in Path(names[1]).read_text().splitlines()]}
           expected[names[1]]=digest(names[1])
           expected['SHA256SUMS.txt']='13dee0c32521233be843d93b78ba2f38d7bffda96027cbe21620cb917dd7c80e'
           def check(asset,sha):
               return asset and asset['state']=='uploaded' and asset['digest']=='sha256:'+sha
+          mac= 'WZ-Clash-2.4.0-macOS-arm64.zip'
+          if digest(mac)!='30efc657712bc40c0dfd035f754fb8ba39431e98178442f2b138a5be03dcf2be' or expected[mac]!='30efc657712bc40c0dfd035f754fb8ba39431e98178442f2b138a5be03dcf2be': raise RuntimeError('ARM checksum mismatch')
           existing=assets()
+          if not check(existing.get(mac),'63d81cbf055fb5129184abbaa8c8c2b238e5d022b6b69e7953cea0dac3eec17e') and not check(existing.get(mac),expected[mac]):raise RuntimeError('Not our initial upload')
           for name,sha in expected.items():
-              if name not in names and not check(existing.get(name),sha): raise RuntimeError('Existing release file changed: '+name)
+              if name not in names and name!=mac and not check(existing.get(name),sha): raise RuntimeError('Existing release file changed: '+name)
           for name in names:
               item=assets().get(name)
               if check(item,expected[name]):continue
@@ -128,6 +149,27 @@ jobs:
                   if item['state']!='starter' or item['size']!=0 or item.get('digest'):raise RuntimeError('Will not replace any published asset')
                   api('repos/'+r+'/releases/assets/'+str(item['id']),'DELETE')
               subprocess.run(['gh','release','upload','v2.4.0',name,'--repo',r],check=True)
+          if check(existing.get(mac),'63d81cbf055fb5129184abbaa8c8c2b238e5d022b6b69e7953cea0dac3eec17e'):
+              # Verify the replacement before changing the original URL. Retain the
+              # verified original until its successor is at the expected address.
+              stage='WZ-Clash-2.4.0-Apple-Silicon.zip'
+              backup='WZ-Clash-2.4.0-macOS-arm64-initial.zip'
+              if backup in existing or stage in existing:raise RuntimeError('Unexpected upload in progress')
+              Path(mac).rename(stage)
+              subprocess.run(['gh','release','upload','v2.4.0',stage,'--repo',r],check=True)
+              items=assets()
+              if not check(items.get(stage),expected[mac]) or not check(items.get(mac),'63d81cbf055fb5129184abbaa8c8c2b238e5d022b6b69e7953cea0dac3eec17e'):raise RuntimeError('Concurrent change')
+              prev='repos/'+r+'/releases/assets/'+str(items[mac]['id'])
+              nxt='repos/'+r+'/releases/assets/'+str(items[stage]['id'])
+              api(prev,'PATCH',{'name':backup})
+              try:
+                  api(nxt,'PATCH',{'name':mac})
+              except Exception:
+                  if mac not in assets():api(prev,'PATCH',{'name':mac})
+                  raise
+              current=assets()
+              if check(current.get(mac),expected[mac]) and check(current.get(backup),'63d81cbf055fb5129184abbaa8c8c2b238e5d022b6b69e7953cea0dac3eec17e') and current[backup]['id']==items[mac]['id']:
+                  api(prev,'DELETE')
           for _ in range(10):
               remote=assets()
               if all(check(remote.get(n),h) for n,h in expected.items()):break
