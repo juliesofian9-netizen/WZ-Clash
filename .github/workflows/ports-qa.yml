@@ -1,0 +1,53 @@
+name: WZ Clash platform checks
+
+on:
+  push:
+    branches: [qa/ports-240]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wz-ports-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apple:
+    name: macOS, iPhone and iPad
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Inspect available Apple targets
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Check WZ renderer
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - uses: actions/setup-go@v6
+        if: hashFiles('ports/mobile/engine/go.mod') != ''
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: ports/mobile/engine/go.sum
+      - name: Run iPhone, iPad and Mac integration checks
+        if: hashFiles('ports/ci/apple.sh') != ''
+        run: bash ports/ci/apple.sh
+      - uses: actions/upload-artifact@v6
+        if: always() && hashFiles('ports/ci/apple.sh') != ''
+        with:
+          name: wz-apple-qa
+          path: |
+            .work/apple/*.png
+            .work/apple/*.json
+            .work/apple/*.txt
+            .work/apple/WZ-Clash-iOS-Lite.ipa
+          if-no-files-found: warn
+          retention-days: 7
