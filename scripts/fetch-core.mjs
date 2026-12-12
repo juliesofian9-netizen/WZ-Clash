@@ -52,5 +52,5 @@ for(const [file,name]of Object.entries(geo)){
 }
 await fs.mkdir(out,{recursive:true});
 for(const [name,bytes]of files)await atomicWrite(path.join(out,name),bytes);
-if(!process.argv.includes('--geo-only'))await atomicWrite(path.join(out,'manifest.json'),JSON.stringify({builtAt:new Date().toISOString(),sources},null,2)+'\n');
+await atomicWrite(path.join(out,process.argv.includes('--geo-only')?'geodata.json':'manifest.json'),JSON.stringify({builtAt:new Date().toISOString(),sources},null,2)+'\n');
 console.log('Verified '+files.size+' WZ runtime assets.');
