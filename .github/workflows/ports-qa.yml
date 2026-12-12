@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   apple:
-    if: "!contains(github.event.head_commit.message, '[desktop only]') && !contains(github.event.head_commit.message, '[harmony only]')"
+    if: "!contains(github.event.head_commit.message, '[desktop only]') && !contains(github.event.head_commit.message, '[harmony only]') && !contains(github.event.head_commit.message, '[native checks]')"
     name: macOS, iPhone and iPad
     runs-on: macos-26
     timeout-minutes: 45
@@ -100,7 +100,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, macos-26-intel, ubuntu-24.04, ubuntu-24.04-arm]
+        runner: ${{ fromJSON(contains(github.event.head_commit.message, '[native checks]') && '["ubuntu-24.04","ubuntu-24.04-arm"]' || '["macos-26","macos-26-intel","ubuntu-24.04","ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 18
     steps:
@@ -148,3 +148,33 @@ jobs:
           path: evidence/source-ui-2.4.0/
           retention-days: 5
           if-no-files-found: warn
+
+  mac-extension:
+    if: "contains(github.event.head_commit.message, '[native checks]') || contains(github.event.head_commit.message, '[mac extension]')"
+    name: macOS Network Extension
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: ports/mobile/engine/go.sum
+      - name: Read public release digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mkdir -p .work && gh api repos/MetaCubeX/meta-rules-dat/releases/tags/latest > .work/geo-release.json
+      - name: Build both Mac architectures
+        run: |
+          npm ci --ignore-scripts
+          node scripts/fetch-core.mjs --geo-only
+          command -v xcodegen || brew install xcodegen
+          bash ports/apple/build.sh macos
+          app=ports/apple/build/MacDerived/Build/Products/Release/WZMac.app
+          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/WZMac"
+          lipo -verify_arch arm64 x86_64 "$app/Contents/PlugIns/MacPacket.appex/Contents/MacOS/MacPacket"

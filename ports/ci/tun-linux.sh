@@ -21,7 +21,7 @@ dns:
   enable: true
   enhanced-mode: fake-ip
   nameserver: [127.0.0.1:5353]
-rules: [MATCH,DIRECT]
+rules: ["MATCH,DIRECT"]
 EOF
 resources/mihomo -d "$PWD/resources" -f "$config" &
 core=$!

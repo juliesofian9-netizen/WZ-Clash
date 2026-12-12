@@ -41,6 +41,7 @@ ports/harmony/**/oh_modules/
 ports/harmony/**/build/
 ports/harmony/entry/src/main/resources/rawfile/
 ports/harmony/entry/src/main/cpp/libwz.*
+ports/harmony/entry/src/main/cpp/archives/
 ports/harmony/entry/src/main/cpp/WZEngine.h
 ports/harmony/AppScope/resources/base/media/wz.png
 **/__pycache__/

@@ -9,6 +9,7 @@ settings:
     CURRENT_PROJECT_VERSION: 1
     CODE_SIGN_STYLE: Automatic
     SWIFT_OBJC_BRIDGING_HEADER: ../mobile/engine/WZEngine.h
+    LIBRARY_SEARCH_PATHS: ["$(inherited)", "$(PROJECT_DIR)/build"]
     OTHER_LDFLAGS: ["$(inherited)", "-lresolv", "-framework", Security, "-framework", SystemConfiguration, "-framework", CoreFoundation, "-framework", Network, "-framework", CoreServices]
     CODE_SIGN_ENTITLEMENTS: Mac.entitlements
     GENERATE_INFOPLIST_FILE: YES

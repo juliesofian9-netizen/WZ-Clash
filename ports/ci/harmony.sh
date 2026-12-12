@@ -40,6 +40,8 @@ with zipfile.ZipFile(p) as z:
     lib=next(n for n in z.namelist() if n.endswith('/arm64-v8a/libwzbridge.so'))
     blob=z.read(lib)
     assert blob[:4]==b'\x7fELF' and blob[18:20]==bytes([183,0]) and len(blob)>10_000_000
+    simulator=z.read(next(n for n in z.namelist() if n.endswith('/x86_64/libwzbridge.so')))
+    assert simulator[:4]==b'\x7fELF' and simulator[18:20]==bytes([62,0]) and len(simulator)>10_000_000
     module=json.loads(z.read('module.json'))
     assert any(e.get('type')=='vpn' for e in module['module']['extensionAbilities'])
     print('HAP verified',p.name,p.stat().st_size,'bytes, ARM64 core',len(blob),'bytes')
