@@ -27,3 +27,20 @@ ohpm install
 hvigorw --mode module -p module=entry@default -p product=default -p buildMode=debug assembleHap --no-daemon
 find entry/build -name '*.hap' -print -exec cp {} "$out" \;
 test -n "$(find "$out" -name '*.hap' -print -quit)"
+python3 - "$out" <<'PY'
+import sys,pathlib,json,zipfile,struct
+out=pathlib.Path(sys.argv[1])
+p=next(out.glob('*.hap'))
+with zipfile.ZipFile(p) as z:
+    assert z.testzip() is None
+    assert any(n.endswith('/www/index.html') for n in z.namelist())
+    assert any(n.endswith('/www/wz.js') for n in z.namelist())
+    assert any(n.endswith('/www/wz.css') for n in z.namelist())
+    assert any(n.endswith('/geo/geoip.dat') for n in z.namelist())
+    lib=next(n for n in z.namelist() if n.endswith('/arm64-v8a/libwzbridge.so'))
+    blob=z.read(lib)
+    assert blob[:4]==b'\x7fELF' and blob[18:20]==bytes([183,0]) and len(blob)>10_000_000
+    module=json.loads(z.read('module.json'))
+    assert any(e.get('type')=='vpn' for e in module['module']['extensionAbilities'])
+    print('HAP verified',p.name,p.stat().st_size,'bytes, ARM64 core',len(blob),'bytes')
+PY

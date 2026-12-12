@@ -95,9 +95,14 @@ struct Index {
     return true
   }
   build(){
-    Web({src:$rawfile('www/index.html'),controller:this.controller})
-      .width('100%').height('100%').javaScriptAccess(true).fileAccess(false).domStorageAccess(false)
-      .javaScriptProxy({object:this.bridge,name:'WZNative',methodList:['post','platform'],controller:this.controller})
-      .onLoadIntercept(event=>{return !event.data.getRequestUrl().endsWith('/www/index.html')||event.data.getRequestUrl().startsWith('http')})
+    Stack() {
+      Web({src:$rawfile('www/index.html'),controller:this.controller})
+        .width('100%').height('100%').javaScriptAccess(true).fileAccess(false).domStorageAccess(false)
+        .javaScriptProxy({object:this.bridge,name:'WZNative',methodList:['post','platform'],controller:this.controller})
+        .onLoadIntercept(event=>{
+          const url=event.data.getRequestUrl()
+          return !url.startsWith('resource://') && !url.startsWith('file:///')
+        })
+    }.width('100%').height('100%')
   }
 }
