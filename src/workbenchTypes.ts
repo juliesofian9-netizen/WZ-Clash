@@ -1,0 +1,23 @@
+import type {ExtendedState,Landing} from './types';
+export type Feed={url:string;method:'GET'|'POST';via:'direct'|'wz';scheme:'http'|'https'|'socks5';interval:number;headerName:string;headerValue:string;body:string;contentType:string;username:string;password:string};
+export type Source=Omit<Landing,'type'>&{type:string;subscription?:{name:string;profileId:string;provider?:string};protectedAuth?:boolean;kind?:'static'|'residential'|'traffic'|'subscription';endpointCount?:number;hasFeed?:boolean;canRotate?:boolean;endpoints?:unknown[];lastRefresh?:number;error?:string;gateway?:{host:string;port:number;scheme:Feed['scheme'];account:string;password:string;mode:'provider'|'sticky'|'rotating';region:string;state:string;duration:number};feed?:Feed};
+export type Strategy='priority'|'auto';
+export type NodeItem={name:string;provider?:string;type?:string;front?:boolean};
+export type Measurement={state:'testing'|'queued'|'ok'|'timeout'|'failed';delay?:number;at?:number};
+export type Workspace=Pick<ExtendedState,'version'|'activeId'|'activeLandingId'|'upstreams'|'fallbackCatalog'|'reconnect'>&{
+  profiles:Array<Pick<ExtendedState['profiles'][number],'id'|'name'|'source'|'urlHost'|'nodes'|'usage'|'updatedAt'>&{error:boolean}>;
+  settings:Pick<ExtendedState['settings'],'mode'|'port'|'tun'|'theme'|'fontSize'>;
+  selectedProfileIds:string[];
+  nodeChecks?:{scope:string;stage:string;completed:number;total:number;rows:Record<string,Measurement>;failures:number;updated:number;at?:number}|null;
+  frontChoice?:{mode:'auto'|'node'|'priority';name?:string;provider?:string;members?:{name:string;provider?:string}[]}|null;
+  resolverChoice?:{mode:'subscription'|'system'|'custom';servers:string[]}|null;
+  dnsOverride:{enabled:boolean};
+  chain:Pick<ExtendedState['chain'],'enabled'|'upstream'|'upstreamProvider'>&{strategy?:Strategy;hops?:{id:string}[]};
+  runtime:Pick<ExtendedState['runtime'],'phase'|'startedAt'|'port'|'systemProxy'|'proxyWarning'|'restorePending'|'network'|'networkCheckedAt'|'networkDelay'|'upSpeed'|'downSpeed'>&{activeExitId?:string|null;activeFront?:string|null};
+  landings:Array<Omit<Source,'feed'|'gateway'|'username'|'password'|'endpoints'>>;
+  selections?:Record<string,string>;
+};
+export type Act=<T=unknown>(name:string,payload?:Record<string,unknown>)=>Promise<T>;
+export const fmtBytes=(value:number)=>{if(!value)return '0 B';const i=Math.min(4,Math.floor(Math.log(Math.max(1,value))/Math.log(1024)));return (value/1024**i).toFixed(i?1:0)+' '+['B','KB','MB','GB','TB'][i];};
+export const frontAuto='WZ 订阅自动选择';
+export const frontKey=(name:string,provider?:string)=>JSON.stringify([provider??'',name]);

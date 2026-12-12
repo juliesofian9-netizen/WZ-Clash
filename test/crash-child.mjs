@@ -1,0 +1,15 @@
+import {spawn,fork} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import {ProxyLease,systemProxy} from '../electron/lib/sysproxy.mjs';
+const root=process.argv[2],port=Number(process.argv[3]),testId=process.argv[4];
+if(!/^[a-f0-9-]{36}$/i.test(testId??''))throw new Error('Crash fixture requires isolated test registry');
+const adapter=(action,payload)=>systemProxy(action,payload,{testId});
+const lease=new ProxyLease(path.join(root,'lease.json'),adapter);await lease.acquire(port);
+const child=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{windowsHide:true,stdio:'ignore'});
+const runtimeFile=path.join(root,'runtime.yaml');await fs.writeFile(runtimeFile,'temporary fixture');
+const guardian=fork(fileURLToPath(new URL('../electron/guardian.mjs',import.meta.url)),[],{windowsHide:true,detached:true,stdio:['ignore','ignore','ignore','ipc']});
+guardian.once('message',()=>{process.stdout.write(JSON.stringify({corePid:child.pid,guardianPid:guardian.pid})+'\n');});
+guardian.send({type:'arm',corePid:child.pid,journal:lease.journal,runtimeFile,proxyTestId:testId});
+setInterval(()=>{},1000);

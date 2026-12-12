@@ -1,0 +1,123 @@
+{
+  "name": "wz-clash",
+  "productName": "WZ Clash",
+  "version": "2.4.0",
+  "description": "带订阅管理、链式落地代理和异常恢复的 Windows Mihomo 客户端",
+  "author": "WZ Clash contributors",
+  "license": "GPL-3.0-only",
+  "wzSupportSite": "https://sub.wanzhao.top/",
+  "wzIspLinks": {
+    "login": "https://cliproxy.com/zh/sign-in/",
+    "get": "https://cliproxy.com/zh/pricing/static-isp/",
+    "guide": "https://help.cliproxy.com/zh/static/used"
+  },
+  "wzCore": {
+    "version": "v1.19.33"
+  },
+  "type": "module",
+  "main": "electron/entry.mjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:ui": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "icons": "node scripts/icon.mjs",
+    "start": "electron .",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "test:isolated": "node --test --test-concurrency=1 --test-skip-pattern=\"^Windows recovery restores|^Windows proxy script applies|^guardian restores isolated Windows|^PAC apply and restore\" test/*.test.mjs",
+    "verify:isolated": "node scripts/verify-installer.mjs --isolated",
+    "core:fetch": "node scripts/fetch-core.mjs",
+    "package": "npm run build && electron-builder --win nsis --x64",
+    "clean": "node scripts/clean.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "https-proxy-agent": "^7.0.6",
+    "lucide-react": "^0.468.0",
+    "quickjs-emscripten": "^0.31.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "electron": "45.3.3",
+    "electron-builder": "26.18.0",
+    "typescript": "^5.9.3",
+    "vite": "8.3.8"
+  },
+  "build": {
+    "appId": "app.wz.clash",
+    "asar": true,
+    "asarUnpack": ["electron/sysproxy.ps1", "electron/platform.ps1"],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "forceCodeSigning": true,
+    "npmRebuild": false,
+    "electronDist": "node_modules/electron/dist",
+    "afterSign": "scripts/seal-release.cjs",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "!electron/smoke.mjs",
+      "!**/*.map",
+      "assets/wz-clash-signing.cer",
+      "assets/icon.png",
+      "package.json",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "core",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.ico",
+      "executableName": "WZ Clash",
+      "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": true,
+      "signExts": ["!mihomo.exe","!wz-service-client.exe","!wz-clash-service.exe","!wz-clash-service-install.exe","!wz-clash-service-uninstall.exe","!elevate.exe"],
+      "signtoolOptions": {
+        "sign": "scripts/windows-sign.cjs",
+        "signingHashAlgorithms": ["sha256"]
+      }
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "WZ Clash",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "WZ-Clash-${version}-Setup.${ext}"
+    },
+    "protocols": [
+      {
+        "name": "WZ Clash subscription",
+        "schemes": [
+          "wzclash"
+        ]
+      }
+    ]
+  }
+}
