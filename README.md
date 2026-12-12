@@ -1,5 +1,9 @@
 # WZ Clash
 
+> **多端测试分支** · [iPhone / iPad 使用与签名](docs/iOS.md) · [HarmonyOS NEXT 使用与签名](docs/HarmonyOS.md) · [平台构建记录](https://github.com/juliesofian9-netizen/WZ-Clash/actions/workflows/ports-qa.yml?query=branch%3Aqa%2Fports-240)
+>
+> iOS、原生鸿蒙和 Mac 的 Network Extension 工程还在验证。调试构建可能需要专用的签名和设备授权。日常使用请从[正式发布页](https://github.com/juliesofian9-netizen/WZ-Clash/releases/tag/v2.4.0)选择已验收的系统版本。切换分支时请保留自己的配置和密钥库。
+
 Windows 桌面代理客户端，基于 Mihomo。先测延迟再选节点，支持多订阅、链式落地和 TUN 模式。
 
 **[下载 Windows x64 安装包 · v2.4.0 ↓](https://github.com/juliesofian9-netizen/WZ-Clash/releases/download/v2.4.0/WZ-Clash-2.4.0-Setup.exe)**　·　[全部版本与校验值](https://github.com/juliesofian9-netizen/WZ-Clash/releases)　·　[构建指南](docs/BUILD.md)

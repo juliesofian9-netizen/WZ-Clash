@@ -15,8 +15,8 @@ concurrency:
 jobs:
   apple:
     if: "!contains(github.event.head_commit.message, '[mac extension]') && !contains(github.event.head_commit.message, '[desktop only]') && !contains(github.event.head_commit.message, '[harmony only]') && !contains(github.event.head_commit.message, '[native checks]')"
-    name: macOS, iPhone and iPad
-    runs-on: macos-26
+    name: iPhone and iPad
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
