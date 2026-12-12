@@ -45,7 +45,7 @@ export class WZService extends EventEmitter {
     this.operations = new AbortController();
     this.disconnectGeneration=0;
     this.delayRequests = 0;
-    this.nativeService=adapter?null:new NativeServiceClient(root,resources);
+    this.nativeService=adapter||process.platform!=='win32'?null:new NativeServiceClient(root,resources);
     this.runtime=new Runtime({root,resources,adapter:this.proxyAdapter,nativeService:this.nativeService,recovery,log:(level,text)=>this.log(level,text),changed:()=>{this.statistics?.observe(this.runtime.status,this.accountingProfile??this.active());this.emit('change');},prepareAssets:(raw,options)=>this.ensureProviderAssets(raw,options),onFault:context=>this.lifecycle.fault(context),bindManaged:true});
     this.advanced=new AdvancedController(this);
     this.logStore=new LogStore(root,codec);
@@ -132,7 +132,7 @@ export class WZService extends EventEmitter {
         groups:this.upstreams().filter(item=>item.group),catalog:this.routeCatalog()};
     }
     return {
-      version:this.version,profiles,activeId:data.activeId,selectedProfileIds:chosenProfiles(data),nodeChecks:this.nodeChecks.last,
+      version:this.version,...(process.platform==='win32'?{}:{host:process.platform}),profiles,activeId:data.activeId,selectedProfileIds:chosenProfiles(data),nodeChecks:this.nodeChecks.last,
       selections:data.selections,frontChoice:data.frontChoice??null,resolverChoice:data.resolverChoice??null,
       settings:{theme,fontSize,mode,port,tun},dnsOverride:{enabled:!!data.dnsOverride?.enabled},
       chain:{enabled,upstream,upstreamProvider,strategy,hops:hops?.map(({id})=>({id}))},

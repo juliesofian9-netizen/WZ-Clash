@@ -1,0 +1,42 @@
+{
+  "mihomo-android-amd64-v1.19.33.gz": [
+    "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.33/mihomo-android-amd64-v1.19.33.gz",
+    "14181cdc0c1e77d7a751ea851a93c2c086557af5cd69433004c9644f04eb9249"
+  ],
+  "mihomo-android-arm64-v8-v1.19.33.gz": [
+    "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.33/mihomo-android-arm64-v8-v1.19.33.gz",
+    "2ddbd3aaa884f52b4568f406876ec81dddeef9f1bb67b90d4004d356e2c6a708"
+  ],
+  "mihomo-darwin-amd64-compatible-v1.19.33.gz": [
+    "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.33/mihomo-darwin-amd64-compatible-v1.19.33.gz",
+    "eefe967b74312f70b64efa0dfa54929d00c7af8e94416e1b12df09863a40f35b"
+  ],
+  "mihomo-darwin-arm64-v1.19.33.gz": [
+    "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.33/mihomo-darwin-arm64-v1.19.33.gz",
+    "060b64b0f2c9a310831db0fe4adb2878de67bfa606c311813c1f13966aa504b6"
+  ],
+  "mihomo-linux-amd64-compatible-v1.19.33.gz": [
+    "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.33/mihomo-linux-amd64-compatible-v1.19.33.gz",
+    "386508bfb1c72c43b6a0eda73708ecdce82546581b0ebcb16366c53757c622b6"
+  ],
+  "mihomo-linux-arm64-v1.19.33.gz": [
+    "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.33/mihomo-linux-arm64-v1.19.33.gz",
+    "ba408b317080ee265c46cb923a50018c1b82cbd708551cdd46a1e3e307396187"
+  ],
+  "electron-v45.3.3-darwin-arm64.zip": [
+    "https://github.com/electron/electron/releases/download/v45.3.3/electron-v45.3.3-darwin-arm64.zip",
+    "25ae0ce40ee462433c1029b8fcc485949fc8a89394b62b70887d7793898edc89"
+  ],
+  "electron-v45.3.3-darwin-x64.zip": [
+    "https://github.com/electron/electron/releases/download/v45.3.3/electron-v45.3.3-darwin-x64.zip",
+    "151d249b646eb8b99f1bea40aff217b10d8e21246ad8c07bb3a5982e2722660f"
+  ],
+  "electron-v45.3.3-linux-x64.zip": [
+    "https://github.com/electron/electron/releases/download/v45.3.3/electron-v45.3.3-linux-x64.zip",
+    "0a63ce0e2b6a69d6ced7194949934b8414a6dadeca82910f88dc8720a1433269"
+  ],
+  "electron-v45.3.3-linux-arm64.zip": [
+    "https://github.com/electron/electron/releases/download/v45.3.3/electron-v45.3.3-linux-arm64.zip",
+    "d0f66fca246ae244b8a9e08344b1d9383534e912ef364a80c5afe6e1698705a2"
+  ]
+}

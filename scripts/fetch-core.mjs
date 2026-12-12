@@ -32,12 +32,17 @@ async function get(url,limit=160*1024*1024){
   }
 }
 const sources=[],files=new Map();
+if(!process.argv.includes('--geo-only')){
 const archive=await get(pins.url);
 if(sha(archive)!==pins.archiveSha256)throw Error('Mihomo ZIP digest mismatch');
 const entries=Object.values(unzipSync(archive,{filter:f=>/^mihomo[^/\\]*\.exe$/i.test(f.name)&&f.originalSize<160*1024*1024}));
 if(entries.length!==1||sha(entries[0])!==pins.sha256)throw Error('Mihomo executable digest mismatch');
 files.set('mihomo.exe',entries[0]);sources.push(pins);
-const release=JSON.parse((await get('https://api.github.com/repos/MetaCubeX/meta-rules-dat/releases/tags/latest',6*1024*1024)).toString());
+}
+const metadata=process.env.GITHUB_ACTIONS==='true'&&process.argv.includes('--geo-only')
+  ? await fs.readFile(path.join(root,'.work/geo-release.json'),'utf8')
+  : await get('https://api.github.com/repos/MetaCubeX/meta-rules-dat/releases/tags/latest',6*1024*1024);
+const release=JSON.parse(metadata.toString());
 for(const [file,name]of Object.entries(geo)){
   const asset=release.assets.find(a=>a.name===name);
   if(!asset?.browser_download_url?.startsWith('https://github.com/MetaCubeX/meta-rules-dat/releases/download/')||!/^sha256:[a-f0-9]{64}$/i.test(asset.digest))throw Error('Missing release digest for '+name);
@@ -47,5 +52,5 @@ for(const [file,name]of Object.entries(geo)){
 }
 await fs.mkdir(out,{recursive:true});
 for(const [name,bytes]of files)await atomicWrite(path.join(out,name),bytes);
-await atomicWrite(path.join(out,'manifest.json'),JSON.stringify({builtAt:new Date().toISOString(),sources},null,2)+'\n');
-console.log('Verified Mihomo '+version+' and four geodata assets.');
+await atomicWrite(path.join(out,process.argv.includes('--geo-only')?'geodata.json':'manifest.json'),JSON.stringify({builtAt:new Date().toISOString(),sources},null,2)+'\n');
+console.log('Verified '+files.size+' WZ runtime assets.');

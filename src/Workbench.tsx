@@ -9,6 +9,7 @@ import {ExitDrawer} from './ExitDrawer';
 import type {Workspace} from './workbenchTypes';
 import './workbench.css';
 import './node-picker.css';
+import './adaptive.css';
 
 const pages=[{id:'proxy',name:'代理',icon:Activity},{id:'subscriptions',name:'订阅',icon:Layers},{id:'settings',name:'设置',icon:Settings2}] as const;
 type Page=typeof pages[number]['id'];
@@ -53,10 +54,10 @@ export function Workbench(){
   },[]);
   const goto=useCallback((p:Page)=>{setPage(p);setError('');},[]);
   useEffect(()=>{
-    const key=(e:KeyboardEvent)=>{if(drawer||document.querySelector('dialog[open]')||!e.ctrlKey||e.altKey||e.shiftKey)return;const i=['1','2','3'].indexOf(e.key);if(i>=0){e.preventDefault();goto(pages[i].id);}};
+    const key=(e:KeyboardEvent)=>{if(drawer||document.querySelector('dialog[open]')||!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey)return;const i=['1','2','3'].indexOf(e.key);if(i>=0){e.preventDefault();goto(pages[i].id);}};
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
   },[drawer,goto]);
-  return <div className="app" onDragOver={e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();}} onDrop={e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();}}>
+  return <div className="app" data-host={state?.host} onDragOver={e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();}} onDrop={e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();}}>
     <header className="topbar">
       <div className="brand"><BrandMark/><strong>WZ Clash</strong></div>
       <nav aria-label="主导航">{pages.map((p,i)=><button key={p.id} className="nav-item" title={p.name+'  Ctrl+'+(i+1)} aria-current={page===p.id?'page':undefined} onClick={()=>goto(p.id)}><p.icon size={17}/><span>{p.name}</span></button>)}</nav>
@@ -65,7 +66,7 @@ export function Workbench(){
     <main key={page}>
       {error&&<div className="error-banner" role="alert"><AlertCircle size={17}/><span>{error}</span><button className="icon-button" onClick={()=>setError('')} aria-label="关闭错误提示"><X size={15}/></button></div>}
       {['importURL','refresh','loadFallbackCatalog','saveExitSource','refreshExitSource'].includes(busy)&&<div className="pending-banner" role="status"><LoaderCircle size={15} className="spin"/><span>{busy==='importURL'?'正在下载并校验订阅':busy==='refresh'?'正在更新订阅':busy==='loadFallbackCatalog'?'正在载入节点':'正在处理落地来源'}</span><button className="link-button" onClick={()=>void act('cancelOperation').catch(()=>{})}>取消</button></div>}
-      {!state?<div className="loading" role="status"><LoaderCircle size={20} className="spin"/>正在读取配置</div>:page==='proxy'?<ProxyPage state={state} act={act} busy={busy} openExits={()=>setDrawer(true)} subscriptions={()=>{if(!state.profiles.length)setShowForm(true);goto('subscriptions');}}/>:page==='subscriptions'?<SubscriptionPage key={linkRevision} state={state} act={act} busy={busy} showForm={showForm} setShowForm={setShowForm} url={url} setUrl={setUrl}/>:<NetworkSettings state={state} act={act} busy={busy}/>}
+      {!state?(error?<div className="loading"><button className="subtle" onClick={()=>location.reload()}>重新载入</button></div>:<div className="loading" role="status"><LoaderCircle size={20} className="spin"/>正在读取配置</div>):page==='proxy'?<ProxyPage state={state} act={act} busy={busy} openExits={()=>setDrawer(true)} subscriptions={()=>{if(!state.profiles.length)setShowForm(true);goto('subscriptions');}}/>:page==='subscriptions'?<SubscriptionPage key={linkRevision} state={state} act={act} busy={busy} showForm={showForm} setShowForm={setShowForm} url={url} setUrl={setUrl}/>:<NetworkSettings state={state} act={act} busy={busy}/>}
     </main>
     <SupportBar version={state?.version??version}/>
     {state&&drawer&&<ExitDrawer state={state} act={act} busy={busy} close={()=>setDrawer(false)}/>}

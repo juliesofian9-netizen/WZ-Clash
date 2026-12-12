@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import net from 'node:net';
 import {checkExternal} from './integrity.mjs';
+import {coreFile} from './unix.mjs';
 import YAML from 'yaml';
 import { spawn, fork } from 'node:child_process';
 import { randomBytes,randomUUID } from 'node:crypto';
@@ -45,7 +46,7 @@ export class Runtime {
   constructor({ root, resources, log, changed, adapter = systemProxy,prepareAssets,nativeService,recovery,verifyBeforeTakeover=adapter===systemProxy,connectionProbe=probeProxy,warmupOnStart=true,onFault,bindManaged=false }) {
     this.root=root; this.resources=resources; this.log=log; this.changed=changed;
     this.dir=path.join(root,'cache','core'); this.runtimeFile=path.join(this.dir,'runtime.yaml');
-    this.core=path.join(resources,'mihomo.exe'); this.lease=new ProxyLease(path.join(root,'proxy-lease.json'),adapter);
+    this.core=path.join(resources,coreFile); this.lease=new ProxyLease(path.join(root,'proxy-lease.json'),adapter);
     this.status={ phase:'stopped', port:0, controllerPort:0, version:'', startedAt:0, systemProxy:false, proxyWarning:'', restorePending:false, network:'unknown', networkCheckedAt:0, networkDelay:0, upload:0, download:0, upSpeed:0, downSpeed:0, memory:0, connections:[] };
     this.generation=0; this.stopping=false; this.pollFailures=0;
     this.prepareAssets=prepareAssets;
@@ -62,7 +63,7 @@ export class Runtime {
       try { await fs.access(dest); } catch { await fs.copyFile(path.join(this.resources,name),dest).catch(e => { if(name !== 'wintun.dll' && e.code !== 'ENOENT') throw e; }); }
     }
     await syncGeodata(this.root,this.dir);
-    if(this.core===path.join(this.resources,'mihomo.exe'))checkExternal(this.core);
+    if(this.core===path.join(this.resources,coreFile))checkExternal(this.core);
     await fs.access(this.core).catch(() => { throw new Error('未找到 Mihomo 核心，请重新安装 WZ Clash 或运行 npm run core:fetch'); });
   }
   async validate(raw, settings, chain, {signal}={}) {
@@ -119,7 +120,7 @@ export class Runtime {
       this.serviceActive=false;
       if(settings.serviceMode!=='direct'&&this.nativeService){this.serviceActive=await this.nativeService.available();if(settings.serviceMode==='service'&&!this.serviceActive)throw new Error('未能连接 WZ 系统服务。请在 Windows 的“服务”中检查已安装的 WZ 服务是否正在运行。');}
       if(this.serviceActive)await this.nativeService.verifyCore(this.core);
-      if(settings.tun && !this.serviceActive && !(await this.lease.adapter('admin')).admin) throw new Error('使用 TUN 需要正在运行的 WZ 系统服务，或退出后以管理员身份启动 WZ Clash。也可选择规则或全局模式。');
+      if(settings.tun && !this.serviceActive && !(await this.lease.adapter('admin')).admin) throw new Error(process.platform==='darwin'?'此 macOS 构建尚未提供 TUN，请选择规则或全局。':'使用 TUN 需要正在运行的 WZ 系统服务，或退出后以管理员身份启动 WZ Clash。也可选择规则或全局模式。');
       await this.validate(raw,settings,chain,{signal:this.startAbort.signal});
       if(this.generation!==generation)throw cancelled();
       if(this.prepareAssets)await this.prepareAssets(raw,{only:'proxy',signal:this.startAbort.signal});
@@ -138,7 +139,7 @@ export class Runtime {
       this.tunActive=!!startupSettings.tun;
       let child;
       if(this.serviceActive){await this.nativeService.start(await this.serviceBundle(raw,startupSettings,chain,!!missingRules));this.status.serviceMode='service';}
-      else{if(this.core===path.join(this.resources,'mihomo.exe'))checkExternal(this.core);
+      else{if(this.core===path.join(this.resources,coreFile))checkExternal(this.core);
       child=spawn(this.core,['-d',this.dir,'-f',this.runtimeFile],{windowsHide:true,cwd:this.dir,stdio:['ignore','pipe','pipe']});this.status.serviceMode='direct';
       this.child=child;
       child.on('error',e=>this.log('error',`核心启动失败：${redact(e.message)}`));

@@ -21,9 +21,13 @@ module.exports=async context=>{
     const data=JSON.parse(await fs.readFile(path.join(dir,prefix+'manifest.json'),'utf8'));
     for(const item of data[key])if(entries[prefix+item.file]!==item.sha256.toLowerCase())throw Error('Core asset hash mismatch: '+item.file);
   }
-  const manifest=Buffer.from(JSON.stringify({version:context.packager.appInfo.version,files:entries}));
+  await signManifest(path.join(dir,'resources','release-manifest.json'),context.packager.appInfo.version,entries);
+  console.log('Sealed '+names.length+' Windows application files');
+};
+async function signManifest(target,version,entries){
+  const manifest=Buffer.from(JSON.stringify({version,files:entries}));
   const cert=new X509Certificate(await fs.readFile(path.join(root,'assets','wz-clash-signing.cer')));
-  const target=path.join(dir,'resources','release-manifest.json');
+
   await fs.writeFile(target,manifest);
   const {stdout}=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',
     "$ErrorActionPreference='Stop';$s=New-Object Security.Cryptography.X509Certificates.X509Store('My','CurrentUser');$s.Open('ReadOnly');$c=$s.Certificates.Find('FindByThumbprint',$env:WZ_SIGN_CERT,$false)[0];$s.Close();$k=[Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($c);try{[Convert]::ToBase64String($k.SignData([IO.File]::ReadAllBytes($env:WZ_SIGN_FILE),[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1))}finally{$k.Dispose()}"],
@@ -31,5 +35,5 @@ module.exports=async context=>{
   const signature=Buffer.from(stdout.trim(),'base64');
   if(!verify('sha256',manifest,cert.publicKey,signature))throw Error('Invalid signed manifest');
   await fs.writeFile(target+'.sig',signature);
-  console.log('Sealed '+names.length+' Windows application files');
-};
+}
+module.exports.signManifest=signManifest;

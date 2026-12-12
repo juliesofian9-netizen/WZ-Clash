@@ -61,3 +61,40 @@ pwsh -File scripts/verify-signatures.ps1 -Files release/WZ-Clash-2.4.0-Setup.exe
 主配置、快照和新增日志通过 [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage) 使用 Windows 用户密钥保护。运行中的内核仍需处理明文配置，同一用户下的其他程序也可能访问相关数据。请不要在公开 Issue 中提交配置、真实订阅链接或原始日志。
 
 赞赏功能默认隐藏。需要时可以在自己的发行工作目录里放置一份 `assets/reward.png`、`reward.jpg`、`reward.jpeg` 或 `reward.webp`，构建时会使用本地图片。这些资源默认排除在 Git 之外。
+
+## 多端构建
+
+正式版源码以 `main` 为准。首次初始化时在仓库根目录运行以下命令。Node.js 使用 24 系列，Go 构建验证使用 1.27。
+
+```bash
+npm ci --ignore-scripts
+node scripts/fetch-core.mjs --geo-only
+node ports/mobile/build.mjs
+node --test ports/test/ports.test.mjs
+```
+
+地理数据通过上游发布的文件摘要校验。公开仓库不跟踪二进制内核、账号、证书私钥或个人赞赏码。Android 的原生构建和数据来源见[第三方说明](../ports/MOBILE-NOTICES.md)。
+
+### Android
+
+构建脚本在 Windows PowerShell 7 上验证。准备 Python 3、JDK 17 或 21、Android SDK 35 和 Build Tools 35.0.0。设置 `JAVA_HOME` 和 `ANDROID_HOME`，确认命令行能找到 Go。准备 Zig 0.13.0 后执行构建。
+
+```powershell
+python -m pip install --no-cache-dir --target .cross-tmp/compiler ziglang==0.13.0
+pwsh -File ports/android/build.ps1
+```
+
+也可以用环境变量 `ZIG` 指向已有的 zig.exe。APK 在 `release` 目录。首次运行脚本会在当前 Windows 用户的 LocalAppData 下创建独立的 WZ Clash Builds/Android 密钥库，密码由 Windows DPAPI 保护。请保管好自己的发布密钥。自行编译使用的密钥和官方发布密钥不同，不能直接覆盖另一签名的应用。
+
+### Linux 和 macOS 桌面版
+
+同一份 Electron 界面分别使用 GNOME 代理适配器和 macOS networksetup。跨平台打包使用 Windows、WSL Ubuntu、Python 3.12、Pillow、dpkg-deb 和用于校验的原项目代码签名证书。发布者私钥不会随源码提供。需要自行打包时，请替换为自己的 DER 公钥和对应的本机私钥。
+
+```powershell
+node scripts/fetch-core.mjs
+pwsh -File ports/desktop/build.ps1
+```
+
+该命令先核验 Electron、Mihomo 和签名工具的 SHA-256，再构建归档。Linux 生成 DEB 和中间压缩包，对外使用 DEB。Mac 生成两个临时签名 ZIP。未在项目里使用 Apple 分发证书。
+
+跨平台操作与系统限制见[安装与验证](PLATFORMS.md)。iOS、原生 HarmonyOS 和 Mac 网络扩展的工程位于 [qa/ports-240](https://github.com/juliesofian9-netizen/WZ-Clash/tree/qa/ports-240)，需要目标平台的签名和验收环境。

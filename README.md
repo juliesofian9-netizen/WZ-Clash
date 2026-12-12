@@ -1,26 +1,31 @@
 # WZ Clash
 
-Windows 桌面代理客户端，基于 Mihomo。先测延迟再选节点，支持多订阅、链式落地和 TUN 模式。
+把几个订阅放在一起，先测延迟，再选前置和落地。WZ Clash 自带 Mihomo，支持规则分流、节点优先级与自动切换。
 
-**[下载 Windows x64 安装包 · v2.4.0 ↓](https://github.com/juliesofian9-netizen/WZ-Clash/releases/download/v2.4.0/WZ-Clash-2.4.0-Setup.exe)**　·　[全部版本与校验值](https://github.com/juliesofian9-netizen/WZ-Clash/releases)　·　[构建指南](docs/BUILD.md)
+## 下载 2.4.0
 
-下载 `WZ-Clash-2.4.0-Setup.exe`，双击并按提示安装。首次打开后去「订阅」添加自己的链接，再回「代理」点「连接」。无需安装 Node.js 或 Rust。
+| 系统 | 安装包 | 连接方式与测试范围 |
+| --- | --- | --- |
+| Windows 64 位 | [下载 EXE](https://github.com/juliesofian9-netizen/WZ-Clash/releases/download/v2.4.0/WZ-Clash-2.4.0-Setup.exe) | 系统代理或 TUN。原安装包保持不变，已复测解包后的程序和界面。 |
+| Android 手机、平板 | [下载 APK](https://github.com/juliesofian9-netizen/WZ-Clash/releases/download/v2.4.0/WZ-Clash-2.4.0-Android.apk) | 通过系统 VPN 接入。含 ARM64 和 x86_64，在 Android 11 x86_64 模拟器验证了前后台收发和断开。 |
+| Mac | [Apple 芯片](https://github.com/juliesofian9-netizen/WZ-Clash/releases/download/v2.4.0/WZ-Clash-2.4.0-macOS-arm64.zip) · [Intel](https://github.com/juliesofian9-netizen/WZ-Clash/releases/download/v2.4.0/WZ-Clash-2.4.0-macOS-x64.zip) | 桌面系统代理版。两种架构均测试了界面和本地代理链路。临时签名，未做 Apple 公证，系统可能阻止运行。 |
+| Ubuntu / Debian 系 | [x64](https://github.com/juliesofian9-netizen/WZ-Clash/releases/download/v2.4.0/WZ-Clash-2.4.0-Linux-x64.deb) · [ARM64](https://github.com/juliesofian9-netizen/WZ-Clash/releases/download/v2.4.0/WZ-Clash-2.4.0-Linux-arm64.deb) | GNOME 桌面代理。两种架构都在 Ubuntu 24.04 上通过安装与界面测试，TUN 在隔离网络环境验证。 |
+
+[全部安装包](https://github.com/juliesofian9-netizen/WZ-Clash/releases/tag/v2.4.0) · [SHA-256 校验清单](https://github.com/juliesofian9-netizen/WZ-Clash/releases/download/v2.4.0/WZ-Clash-2.4.0-SHA256SUMS.txt) · [安装、升级与常见问题](docs/PLATFORMS.md) · [开源构建指南](docs/BUILD.md)
+
+**iOS、iPadOS 和 HarmonyOS NEXT 正在单独测试。** [iPhone 与 iPad 使用说明](https://github.com/juliesofian9-netizen/WZ-Clash/blob/qa/ports-240/docs/iOS.md) · [原生鸿蒙使用说明](https://github.com/juliesofian9-netizen/WZ-Clash/blob/qa/ports-240/docs/HarmonyOS.md) · [测试分支](https://github.com/juliesofian9-netizen/WZ-Clash/tree/qa/ports-240)。完整版需要匹配的签名和系统 VPN 授权。未通过真机验收的 IPA、HAP 和 Mac 网络扩展没有列入本次正式下载。
 
 ## 晚照云中转站
 
-**同一段代码，想让不同的 AI 各审一遍？**
+**写完代码，换个模型检查一下。** 在[晚照云](https://sub.wanzhao.top/)创建 API 密钥，把接入地址填入常用 AI 工具，就可以按任务选择 GPT、Claude、Gemini 等系列模型。先到[模型广场](https://sub.wanzhao.top/model-plaza)比较可用型号与价格，再按[接入示例](https://sub.wanzhao.top/#connection-example)完成第一次调用。用量和费用可在账户中查看。
 
-在[晚照云中转站](https://sub.wanzhao.top/)创建 API 密钥，把接入地址和密钥填进你常用的 AI 工具，就能按任务选择 GPT、Claude、Gemini 等系列模型。选模型前可以先比较价格，调用后可以逐条查看 Token 用量和费用。
+模型可用性以账号分组为准。WZ Clash 不需要注册晚照云。请将代理订阅链接和模型 API 密钥分别保存在对应的应用中。
 
-**[逛逛模型广场 →](https://sub.wanzhao.top/model-plaza)**　·　[看接入示例](https://sub.wanzhao.top/#connection-example)　·　[进入晚照云](https://sub.wanzhao.top/)
+## 第一次连接
 
-可用模型以账号分组为准。WZ Clash 可独立使用，无需注册晚照云。
-
-## 安装与升级
-
-- 在 [Releases](https://github.com/juliesofian9-netizen/WZ-Clash/releases) 页展开 **Assets**，选择以 `Setup.exe` 结尾的文件。GitHub 自动提供的两个 Source code 压缩包供开发者使用。
-- Windows 可能显示「未知发布者」，因为此版本使用项目自签证书。请先对照版本说明中的 SHA-256 核验安装包。无需导入根证书或关闭系统防护。
-- 升级前先断开连接，从托盘退出 WZ Clash，再运行安装包。使用原 Windows 账户和原安装位置，可沿用已保存的配置。
+1. 在「订阅」粘贴 Clash 或 Mihomo 订阅链接。多选厂家时，主订阅提供 DNS 与分流规则，同名节点保留各自来源。
+2. 在「代理」打开「前置节点」，点「延迟测试」。选定节点后点「应用」，也可以多选后调整优先级。
+3. 选择规则或全局并连接。安卓首次连接需要允许系统 VPN。断开后确认网络恢复。
 
 ![WZ Clash 代理页，夜间主题](docs/proxy-night.png)
 
@@ -46,11 +51,11 @@ Windows 桌面代理客户端，基于 Mihomo。先测延迟再选节点，支�
 
 ## TUN 与系统设置
 
-在断开状态下选择 TUN，可按提示安装或修复 Windows 服务。该操作需要管理员授权。服务就绪后仍须点击「连接」。设置页可指定本机端口和内核 DNS。主窗口支持日间、夜间和跟随系统三种显示方式。
+Windows 版在断开状态下选择 TUN，可按提示安装或修复 Windows 服务。该操作需要管理员授权。服务就绪后仍须点击「连接」。设置页可指定本机端口和内核 DNS。主窗口支持日间、夜间和跟随系统三种显示方式。
 
 ## 获取源码并开发
 
-需要 Windows x64、Node.js 24 和 npm。编译可选的原生服务需要 Rust 1.95 或兼容的新版本以及 MSVC 构建工具。
+构建 Windows 版需要 Windows x64、Node.js 24 和 npm。Android、Mac 和 Linux 的构建步骤见[多端构建](docs/BUILD.md#多端构建)。编译可选的原生服务需要 Rust 1.95 或兼容的新版本以及 MSVC 构建工具。
 
 ```powershell
 git clone https://github.com/juliesofian9-netizen/WZ-Clash.git
@@ -65,6 +70,6 @@ npm run test:isolated
 
 ## 报告问题
 
-欢迎提交可复现步骤、Windows 版本、客户端版本和预期行为。请先移除订阅链接、代理密码、令牌、地址及可识别个人信息。请勿附上配置库或原始日志。
+欢迎提交可复现步骤、系统与芯片架构、客户端版本和预期行为。请先移除订阅链接、代理密码、令牌、地址及可识别个人信息。请勿附上配置库或原始日志。
 
 项目按 [GPL-3.0-only](LICENSE) 发布。原生服务基于 Clash Verge Service IPC，具体版本和改动见[上游说明](native/service/UPSTREAM.md)。

@@ -9,9 +9,11 @@ import {setTimeout as pause} from 'node:timers/promises';
 import {platform} from './platform.mjs';
 import {checkExternal} from './integrity.mjs';
 import path from 'node:path';
+import {unixProxy} from './unix.mjs';
 
 const script = fileURLToPath(new URL('../sysproxy.ps1', import.meta.url)).replace(/app\.asar([\\/])/,'app.asar.unpacked$1');
 export function systemProxy(action, payload, {testId} = {}) {
+  if(process.platform==='linux'||process.platform==='darwin')return unixProxy(action,payload);
   checkExternal(script);
   if (process.platform !== 'win32') return Promise.reject(new Error('此版本仅支持 Windows'));
   if(testId!==undefined&&!/^[a-f0-9-]{36}$/i.test(testId))return Promise.reject(new Error('代理测试隔离标识无效'));
